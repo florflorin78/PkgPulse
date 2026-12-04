@@ -29,8 +29,15 @@ optional `video`.
 
 ## Project structure
 
+    backend/
+      .env.example         PORT and CORS_ORIGIN
+      src/
+        server.js          starts the server
+        app.js             middleware, routes, 404 and error handling
+        validation.js      checks the data of a package (same values as constants.js)
+        routes/            /packages (all five operations) and /distros (read only)
+        data/              start data, kept in memory while the server runs
     frontend/
-      db.json              data for json-server
       public/img/rices/    screenshots of the Customize editor (Gallery)
       src/
         main.jsx, App.jsx  start of the app, routes and shared state
@@ -62,11 +69,10 @@ Sample data used across all stages:
 
 ## How to run
 ```
-cd frontend
-npm install
-npm run api    # terminal 1, http://localhost:3001
-npm run dev    # terminal 2, http://localhost:5173
+cd backend && npm install && npm run dev     # terminal 1, http://localhost:3001
+cd frontend && npm install && npm run dev    # terminal 2, http://localhost:5173
 ```
+Copy `backend/.env.example` to `backend/.env` only if you want another port or origin.
 
 ## AI usage
 | Tool | Used for |
@@ -131,6 +137,7 @@ My Setup (the final install command).
 ## Stage 6: data from a mock API
 The packages and the distros are served by json-server from `db.json`.
 The app fetches them on load and shows a loading state and an error state.
+(In Stage 9 json-server was replaced by the Express server in `backend/`.)
 
     npm run api    # terminal 1, http://localhost:3001
     npm run dev    # terminal 2, http://localhost:5173
@@ -198,6 +205,38 @@ from one big `App.css` to CSS Modules, one file next to each component;
 | S8-R7 | README Stage 8 section + AI log | [README.md](https://github.com/florflorin78/PkgPulse/blob/f53113a/README.md), [etapa-08.md](https://github.com/florflorin78/PkgPulse/blob/f53113a/ai-log/etapa-08.md) | read |
 | S8-R8 | commit "Stage 8" pushed | [Stage 8: routing and detail page](https://github.com/florflorin78/PkgPulse/commit/f53113a7e9f0ca1a92a520b88f75fe52523b69e6) | commit history |
 
+## Stage 9: own backend
+json-server is gone. The API is an Express server in `backend/`, with REST
+routes, server side validation and CORS. Data is still kept in memory and
+resets on restart.
+
+| Method | Route | Answer |
+| ------ | ----- | ------ |
+| GET | /health | 200 `{ "status": "ok" }` |
+| GET | /packages | 200, the list |
+| GET | /packages/:id | 200, or 400 for a bad id, 404 if missing |
+| POST | /packages | 201 with the new package, 400 for invalid data |
+| PATCH | /packages/:id | 200 with the changed package, 400, 404 |
+| DELETE | /packages/:id | 204 without body, 404 |
+| GET | /distros, /distros/:id | 200, 400, 404 |
+
+Every error has the same shape: `{ "error": "..." }`, and the frontend shows it.
+Only known fields are kept (`name`, `install`, `type`, `category`, `selected`,
+`recommended`, `managers`, `description`, `why`); anything else, like `id`, is ignored.
+
+Test the routes with curl (Git Bash on Windows):
+
+    curl -s -w '  -> %{http_code}\n' http://localhost:3001/packages
+    curl -s -w '  -> %{http_code}\n' -X POST http://localhost:3001/packages \
+      -H "Content-Type: application/json" \
+      -d '{"name":"From curl","install":"htop","type":"package","category":"Apps"}'
+    curl -s -w '  -> %{http_code}\n' -X POST http://localhost:3001/packages \
+      -H "Content-Type: application/json" -d '{"name":""}'
+    curl -s -w '  -> %{http_code}\n' http://localhost:3001/packages/999
+    curl -s -w '  -> %{http_code}\n' -X DELETE http://localhost:3001/packages/205
+
+Expected codes: 200, 201, 400, 404, 204.
+
 ## Status
 - [x] Stage 1: static mockup
 - [x] Stage 2: data logic in JavaScript
@@ -207,4 +246,5 @@ from one big `App.css` to CSS Modules, one file next to each component;
 - [x] Stage 6: data from a mock API
 - [x] Stage 7: form and validation
 - [x] Stage 8: routing and detail page
-- [ ] Stage 9: own backend with Express
+- [x] Stage 9: own backend with Express
+- [ ] Stage 10: MariaDB and full CRUD

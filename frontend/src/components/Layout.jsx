@@ -57,7 +57,7 @@ export default function Layout({ total, selected, error }) {
       <main className={styles.main}>
         {error && (
           <p className="error" data-testid="error">
-            Something went wrong: {error}. Is the API running? (<code>npm run api</code>)
+            Something went wrong: {error}. Is the API running? (<code>cd backend && npm run dev</code>)
           </p>
         )}
         <Outlet />

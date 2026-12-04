@@ -59,11 +59,12 @@ export default function AboutPage() {
       <ul className={styles.credits}>
         <li>All the pictures on this site are drawn by the site itself, with CSS and the desktop editor.</li>
         <li>The videos belong to their creators and are played from YouTube.</li>
+        <li>The data comes from our own Express server (folder backend).</li>
         <li>Distro names and package names belong to their projects. PkgPulse is not part of any of them.</li>
         <li>The trending list uses the DistroWatch page hit ranking and Linux news from November 2026.</li>
       </ul>
 
-      <p className="muted">Built with React, Vite, React Router and json-server.</p>
+      <p className="muted">Built with React, Vite and React Router, with an API made in Node.js and Express.</p>
     </>
   );
 }

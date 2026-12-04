@@ -59,7 +59,9 @@
   background: var(--accent-soft);
 }
 
-.activeTab {
+/* the hover color must not hide the chosen tab */
+.activeTab,
+.activeTab:hover {
   background: var(--accent);
   color: #fff;
 }

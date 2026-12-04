@@ -6,7 +6,9 @@ async function request(path, options = {}) {
     headers: { "Content-Type": "application/json", ...options.headers },
   });
   if (!res.ok) {
-    throw new Error(`Server error: ${res.status}`);
+    // our API answers with { error: "..." }
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.error || `Server error: ${res.status}`);
   }
   // 204 No Content has no body
   return res.status === 204 ? null : res.json();
