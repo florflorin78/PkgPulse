@@ -237,6 +237,17 @@ Test the routes with curl (Git Bash on Windows):
 
 Expected codes: 200, 201, 400, 404, 204.
 
+### Stage 9 checklist
+| ID | Requirement | Where (permalink) | How to check |
+| -- | ----------- | ----------------- | ------------ |
+| S9-R1 | npm run dev in backend/ starts the API on 3001 | [package.json L8-L11](https://github.com/florflorin78/PkgPulse/blob/2de66ff/backend/package.json#L8-L11), [server.js](https://github.com/florflorin78/PkgPulse/blob/2de66ff/backend/src/server.js) | run it, open /health |
+| S9-R2 | all five routes answer with the right codes | [packages.js L27-L70](https://github.com/florflorin78/PkgPulse/blob/2de66ff/backend/src/routes/packages.js#L27-L70) | curl commands above |
+| S9-R3 | invalid data returns 400 with a clear message | [validation.js L39-L101](https://github.com/florflorin78/PkgPulse/blob/2de66ff/backend/src/validation.js#L39-L101), [packages.js L13-L24](https://github.com/florflorin78/PkgPulse/blob/2de66ff/backend/src/routes/packages.js#L13-L24) | POST with an empty name |
+| S9-R4 | React app works with json-server removed | [frontend/package.json](https://github.com/florflorin78/PkgPulse/blob/2de66ff/frontend/package.json), [api.js L8-L12](https://github.com/florflorin78/PkgPulse/blob/2de66ff/frontend/src/api.js#L8-L12) | stop everything but the backend |
+| S9-R5 | no CORS errors in the browser console | [app.js L10](https://github.com/florflorin78/PkgPulse/blob/2de66ff/backend/src/app.js#L10) | open the console |
+| S9-R6 | README Stage 9 section + AI log | [README.md](https://github.com/florflorin78/PkgPulse/blob/2de66ff/README.md), [ai-log/etapa-09.md](https://github.com/florflorin78/PkgPulse/blob/2de66ff/ai-log/etapa-09.md) | read |
+| S9-R7 | commit "Stage 9" pushed | [Stage 9: own backend with Express](https://github.com/florflorin78/PkgPulse/commit/2de66ffed4a70e9d2db21514ba251d8af7ceebec) | commit history |
+
 ## Status
 - [x] Stage 1: static mockup
 - [x] Stage 2: data logic in JavaScript
