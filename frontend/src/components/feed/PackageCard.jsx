@@ -61,7 +61,7 @@ export default function PackageCard({ pkg, distro, onToggle, onDelete }) {
             </Link>
           </h3>
           <p className={styles.meta}>
-            {pkg.category} · {pkg.type}
+            {pkg.category || "No category"} · {pkg.type}
           </p>
         </div>
         <div className={styles.badges}>
@@ -79,10 +79,12 @@ export default function PackageCard({ pkg, distro, onToggle, onDelete }) {
       )}
 
       <div className={styles.body}>
-        <p>{pkg.description}</p>
-        <p className={styles.why}>
-          <strong>Why install it?</strong> {pkg.why}
-        </p>
+        {pkg.description && <p>{pkg.description}</p>}
+        {pkg.why && (
+          <p className={styles.why}>
+            <strong>Why install it?</strong> {pkg.why}
+          </p>
+        )}
         {installInfo}
         <p className={styles.managers} title="Where you can install it">
           {MANAGERS.map((m) => (

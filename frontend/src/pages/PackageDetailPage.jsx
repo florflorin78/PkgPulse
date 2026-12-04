@@ -1,19 +1,23 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { fetchPackage } from "../api.js";
-import { flatpakCommand, installCommand, youtubeSearch } from "../helpers.js";
+import { flatpakCommand, formatDate, installCommand, youtubeSearch } from "../helpers.js";
 import PackageMedia from "../components/visuals/PackageMedia.jsx";
 import Playground from "../components/visuals/Playground.jsx";
 import { DEMOS } from "../data/demos.js";
 import usePageTitle from "../usePageTitle.js";
 import styles from "./PackageDetailPage.module.css";
 import CommandBox from "../components/CommandBox.jsx";
+import PackageForm from "../components/feed/PackageForm.jsx";
 
-export default function PackageDetailPage({ distros, packages }) {
+export default function PackageDetailPage({ distros, packages, categories, onEdit, onDelete }) {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [pkg, setPkg] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [editing, setEditing] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   usePageTitle(pkg ? pkg.name : "Package");
 
@@ -40,6 +44,25 @@ export default function PackageDetailPage({ distros, packages }) {
       ignore = true;
     };
   }, [id]);
+
+  // the form shows the error if the server says no
+  async function handleSave(changes) {
+    const updated = await onEdit(pkg.id, changes);
+    setPkg(updated);
+    setEditing(false);
+  }
+
+  async function handleDelete() {
+    const ok = window.confirm(`Delete "${pkg.name}"? This cannot be undone.`);
+    if (!ok) return;
+    setDeleting(true);
+    const deleted = await onDelete(pkg.id);
+    if (deleted) {
+      navigate("/");
+    } else {
+      setDeleting(false);
+    }
+  }
 
   if (loading) {
     return (
@@ -70,24 +93,65 @@ export default function PackageDetailPage({ distros, packages }) {
       <h2 data-testid="detail-title">{pkg.name}</h2>
       <div>
         <span className="badge">{pkg.type}</span>
-        <span className="badge">{pkg.category}</span>
+        <span className="badge" data-testid="detail-category">
+          {pkg.category || "No category"}
+        </span>
         {pkg.recommended && <span className="badge badge-recommended">recommended</span>}
       </div>
+
+      <div className={styles.buttons}>
+        <button
+          className="btn-secondary"
+          onClick={() => setEditing(!editing)}
+          disabled={deleting}
+          data-testid="detail-edit"
+        >
+          {editing ? "Cancel" : "✏️ Edit"}
+        </button>
+        <button
+          className={`btn-secondary ${styles.danger}`}
+          onClick={handleDelete}
+          disabled={deleting}
+          data-testid="detail-delete"
+        >
+          {deleting ? "Deleting..." : "🗑 Delete"}
+        </button>
+      </div>
+
+      {editing && (
+        <div className={styles.editBox}>
+          <h3>Edit package</h3>
+          <PackageForm
+            key={pkg.id}
+            categories={categories}
+            initial={pkg}
+            onSubmit={handleSave}
+            submitLabel="Save changes"
+            showStatus
+          />
+        </div>
+      )}
 
       <PackageMedia pkg={pkg} big />
 
       {pkg.highlight && <p className={styles.highlight}>★ {pkg.highlight}</p>}
 
-      <p>{pkg.description}</p>
-      <p>
-        <strong>Why install it?</strong> {pkg.why}
-      </p>
+      {pkg.description && <p>{pkg.description}</p>}
+      {pkg.why && (
+        <p>
+          <strong>Why install it?</strong> {pkg.why}
+        </p>
+      )}
 
       <dl className={styles.fields}>
         <dt>Status</dt>
         <dd>{pkg.selected ? "Selected" : "Not selected"}</dd>
         <dt>Install name</dt>
         <dd>{pkg.install}</dd>
+        <dt>Category</dt>
+        <dd>{pkg.category || "No category"}</dd>
+        <dt>Added on</dt>
+        <dd>{formatDate(pkg.created_at)}</dd>
         <dt>ID</dt>
         <dd>{pkg.id}</dd>
       </dl>

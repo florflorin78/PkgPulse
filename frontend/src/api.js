@@ -22,6 +22,10 @@ export function fetchDistros() {
   return request("/distros");
 }
 
+export function fetchCategories() {
+  return request("/categories");
+}
+
 export function createPackage(pkg) {
   return request("/packages", { method: "POST", body: JSON.stringify(pkg) });
 }

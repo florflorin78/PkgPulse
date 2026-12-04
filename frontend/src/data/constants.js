@@ -1,21 +1,11 @@
 export const TYPES = ["package", "configuration", "script"];
-export const CATEGORIES = [
-  "Interface & Tiling",
-  "Customization",
-  "Terminal & Shell",
-  "Development",
-  "Internet",
-  "Multimedia",
-  "Office & Graphics",
-  "Gaming",
-  "Security & Network",
-  "Apps",
-  "System packages",
-];
 export const MANAGERS = ["apt", "dnf", "zypper", "pacman"];
 export const NAME_MAX = 100;
 
-// the look of each category: emoji and two colors for the gradient
+export const TEXT_MAX = 300;
+
+// the categories come from the database (GET /categories),
+// here is only the look of each one: emoji and two colors for the gradient
 export const CATEGORY_STYLES = {
   "Interface & Tiling": { emoji: "🪟", from: "#7c3aed", to: "#db2777" },
   Customization: { emoji: "🎨", from: "#db2777", to: "#f97316" },

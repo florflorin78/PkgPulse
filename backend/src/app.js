@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import packagesRouter from "./routes/packages.js";
+import categoriesRouter from "./routes/categories.js";
 import distrosRouter from "./routes/distros.js";
 
 const app = express();
@@ -17,6 +18,7 @@ app.get("/health", (req, res) => {
 });
 
 app.use("/packages", packagesRouter);
+app.use("/categories", categoriesRouter);
 app.use("/distros", distrosRouter);
 
 // unknown route
@@ -26,6 +28,10 @@ app.use((req, res) => {
 
 // all the errors end here (Express 5 sends the async errors here too)
 app.use((err, req, res, next) => {
+  // a foreign key that points nowhere, for example a category_id that does not exist
+  if (err.code === "ER_NO_REFERENCED_ROW_2") {
+    return res.status(400).json({ error: "Category not found" });
+  }
   console.error(err);
   const status = err.status || 500;
   res.status(status).json({ error: status === 500 ? "Internal server error" : err.message });

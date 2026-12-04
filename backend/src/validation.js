@@ -1,19 +1,6 @@
 // Server validation: the data from the client is never trusted.
-// The fixed values must be the same as in frontend/src/data/constants.js
+// The fixed values must be the same as in database/schema.sql and frontend/src/data/constants.js
 export const TYPES = ["package", "configuration", "script"];
-export const CATEGORIES = [
-  "Interface & Tiling",
-  "Customization",
-  "Terminal & Shell",
-  "Development",
-  "Internet",
-  "Multimedia",
-  "Office & Graphics",
-  "Gaming",
-  "Security & Network",
-  "Apps",
-  "System packages",
-];
 export const MANAGERS = ["apt", "dnf", "zypper", "pacman"];
 export const NAME_MAX = 100;
 const TEXT_MAX = 300;
@@ -57,12 +44,13 @@ export function validatePackage(body, { partial = false } = {}) {
     }
   }
 
-  if (!partial || body.category !== undefined) {
-    const category = body.category ?? "Apps";
-    if (!CATEGORIES.includes(category)) {
-      errors.push(`category must be one of: ${CATEGORIES.join(", ")}`);
+  // null or missing means no category; the database checks that the id exists
+  if (!partial || body.category_id !== undefined) {
+    const id = body.category_id ?? null;
+    if (id !== null && (!Number.isInteger(id) || id <= 0)) {
+      errors.push("category_id must be a valid id or null");
     } else {
-      data.category = category;
+      data.category_id = id;
     }
   }
 

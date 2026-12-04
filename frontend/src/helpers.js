@@ -36,7 +36,7 @@ export function updateCommand(manager) {
 
 // apps that are not in the repos can come from Flathub
 export function canUseFlatpak(pkg, distro) {
-  return !isAvailable(pkg, distro) && pkg.flatpak !== undefined;
+  return !isAvailable(pkg, distro) && Boolean(pkg.flatpak);
 }
 
 export const FLATHUB_COMMAND =
@@ -47,7 +47,7 @@ export function flatpakCommand(ids) {
   return "flatpak install -y flathub " + ids.join(" ");
 }
 
-// every category has a look, other values get the Apps one
+// every category has a look, other values (and null) get the Apps one
 export function getCategoryStyle(category) {
   return CATEGORY_STYLES[category] || CATEGORY_STYLES.Apps;
 }
@@ -85,6 +85,16 @@ export function sortPackages(list, sort, seed) {
 // a search on YouTube always works, even when a package has no video of its own
 export function youtubeSearch(name) {
   return "https://www.youtube.com/results?search_query=" + encodeURIComponent(name + " linux tutorial");
+}
+
+// the database sends the date as text, e.g. "2026-12-04T06:41:33.000Z"
+export function formatDate(text) {
+  if (!text) return "-";
+  return new Date(text).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
 }
 
 // the chosen distro is remembered in the browser

@@ -10,8 +10,8 @@ everything after you install Linux.
 | name | text | required, max 100 chars |
 | selected | boolean | toggled from the list, default false |
 | type | fixed values | package, configuration, script |
-| category | relation | 11 categories, listed in `frontend/src/data/constants.js` |
-| user | relation | the owner of the item (from week 11) |
+| category_id | relation | `categories` table, 11 rows, can be empty (NULL) |
+| user_id | relation | `users` table, the owner of the item (only a demo user until Stage 11) |
 
 Extra fields used by the site: `install` (the name used in the install
 command), `recommended`, `managers` (package managers that have it),
@@ -27,16 +27,32 @@ The data has 204 packages and 22 distros. Distros also have `website`, `basedOn`
 `desktop`, `release`, `pros`, `cons`, `highlight`, `features`, `trending` and an
 optional `video`.
 
+Since Stage 10 everything is in MariaDB (`database/schema.sql`):
+
+    users        id, name, email (unique), password_hash, created_at
+    categories   id, name (unique)
+    packages     id, user_id -> users (ON DELETE CASCADE),
+                 category_id -> categories (ON DELETE SET NULL),
+                 name, install, selected (BOOLEAN), type (ENUM), managers (SET), ...
+    distros      id (a word like "arch"), name, manager (ENUM), level (ENUM), ...
+
+Deleting a user deletes his packages; deleting a category only empties
+`category_id`, the packages stay.
+
 ## Project structure
 
+    docker-compose.yml     MariaDB in a container
+    .env.example           passwords for the database (copy to .env)
+    database/
+      schema.sql           tables, foreign keys and start data
     backend/
-      .env.example         PORT and CORS_ORIGIN
+      .env.example         port, origin and database connection (copy to .env)
       src/
-        server.js          starts the server
+        server.js          checks the database, then starts the server
         app.js             middleware, routes, 404 and error handling
+        db.js              the connection pool to MariaDB
         validation.js      checks the data of a package (same values as constants.js)
-        routes/            /packages (all five operations) and /distros (read only)
-        data/              start data, kept in memory while the server runs
+        routes/            /packages (all five operations), /categories and /distros (read only)
     frontend/
       public/img/rices/    screenshots of the Customize editor (Gallery)
       src/
@@ -45,9 +61,9 @@ optional `video`.
         helpers.js         small functions (commands, sorting, saved distro)
         usePageTitle.js    the title of the browser tab
         index.css          colors, themes and shared classes
-        data/              fixed data: categories, Customize pieces, demos, guides, jokes, mascots
+        data/              fixed data: category looks, Customize pieces, demos, guides, jokes, mascots
         components/        Layout, DistroCard, CommandBox, DesktopPreview
-          feed/            the posts of the feed and the add form
+          feed/            the posts of the feed and the form (add and edit)
           visuals/         mascots, animated desktops, demos, video player, practice terminal
         pages/             one file for every route
 
@@ -68,17 +84,21 @@ Sample data used across all stages:
 3. Alacritty, selected, package
 
 ## How to run
+Needs Node.js and Docker Desktop (started).
 ```
+cp .env.example .env                         # once, then change the passwords
+cp backend/.env.example backend/.env         # once, the same DB_* values
+docker compose up -d                         # MariaDB on port 3306
 cd backend && npm install && npm run dev     # terminal 1, http://localhost:3001
 cd frontend && npm install && npm run dev    # terminal 2, http://localhost:5173
 ```
-Copy `backend/.env.example` to `backend/.env` only if you want another port or origin.
+The two `.env` files must have the same `DB_USER`, `DB_PASSWORD` and `DB_NAME`.
 
 ## AI usage
 | Tool | Used for |
 | -------------- | ----------------------------------------- |
 | Gemini | Structuring the project template (stages 1-3) |
-| Claude | Components (stage 4), state, theme and API loading (stages 5-6), form and validation (stage 7), routing and CSS Modules (stage 8) |
+| Claude | Components (stage 4), state, theme and API loading (stages 5-6), form and validation (stage 7), routing and CSS Modules (stage 8), Express backend (stage 9), MariaDB and edit/delete (stage 10) |
 
 Details per stage: see the ai-log/ folder.
 
@@ -248,6 +268,58 @@ Expected codes: 200, 201, 400, 404, 204.
 | S9-R6 | README Stage 9 section + AI log | [README.md](https://github.com/florflorin78/PkgPulse/blob/2de66ff/README.md), [ai-log/etapa-09.md](https://github.com/florflorin78/PkgPulse/blob/2de66ff/ai-log/etapa-09.md) | read |
 | S9-R7 | commit "Stage 9" pushed | [Stage 9: own backend with Express](https://github.com/florflorin78/PkgPulse/commit/2de66ffed4a70e9d2db21514ba251d8af7ceebec) | commit history |
 
+## Stage 10: MariaDB and full CRUD
+MariaDB runs in Docker. Data lives in tables with primary and foreign keys,
+every query is parameterized, and a JOIN brings the category name with every
+package. Editing and deleting are done on the detail page.
+
+    cp .env.example .env
+    cp backend/.env.example backend/.env
+    docker compose up -d
+    docker compose ps                 # wait for "healthy"
+    cd backend && npm start
+
+`schema.sql` runs by itself only the first time, while the volume is empty.
+To start again from the original data: `docker compose down -v`, then
+`docker compose up -d`.
+
+What changed:
+- `backend/src/data/*.json` are gone, the start data is in `database/schema.sql`;
+- `db.js` makes a pool of connections with the `pkgpulse` user (not root),
+  the password comes from `backend/.env`;
+- `server.js` runs `SELECT 1` before `listen`, so a missing database stops the
+  server with a clear message;
+- every query uses `?` for the values sent by the client, so a name like
+  `x'); DROP TABLE packages; --` is saved as text;
+- `GET /packages` uses `LEFT JOIN categories`, so every package has `category`
+  (the name) and `category_id`; packages without a category still show;
+- a `category_id` that does not exist gives 400 "Category not found"
+  (`ER_NO_REFERENCED_ROW_2` in the error handler);
+- `GET /categories` gives the list for the form and for the Topics on the feed;
+- the form is the same component for adding and editing (`initial`,
+  `onSubmit`, `submitLabel`, `resetAfterSave`, `showStatus`), with a category
+  select, a description and the package managers;
+- the detail page has Edit (PATCH) and Delete (with a confirm, then back to the feed);
+- the feed loads packages, distros and categories at the same time with `Promise.all`.
+
+| Method | Route | Answer |
+| ------ | ----- | ------ |
+| GET | /categories | 200, `[{ "id": 1, "name": "Interface & Tiling" }, ...]` |
+| POST | /packages with `"category_id": 99` | 400 `{ "error": "Category not found" }` |
+| GET | /packages/1 OR 1=1 | 400 "Invalid id" |
+
+If `docker compose up -d` says "port is already allocated", another MySQL or
+MariaDB uses 3306: stop it, or put another `DB_PORT` (for example 3307) in
+both `.env` files. If the server says "Access denied", the two `.env` files have
+different values, or the server reached the other database.
+
+Check the database:
+
+    docker exec -it pkgpulse-db mariadb -upkgpulse -p pkgpulse
+    SHOW TABLES;
+    SELECT p.name, c.name AS category FROM packages p
+      LEFT JOIN categories c ON c.id = p.category_id LIMIT 5;
+
 ## Status
 - [x] Stage 1: static mockup
 - [x] Stage 2: data logic in JavaScript
@@ -258,4 +330,5 @@ Expected codes: 200, 201, 400, 404, 204.
 - [x] Stage 7: form and validation
 - [x] Stage 8: routing and detail page
 - [x] Stage 9: own backend with Express
-- [ ] Stage 10: MariaDB and full CRUD
+- [x] Stage 10: MariaDB and full CRUD
+- [ ] Stage 11: authentication with JWT

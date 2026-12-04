@@ -24,8 +24,47 @@
   font-weight: 400;
 }
 
-.form input[aria-invalid="true"] {
+.form textarea {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-weight: 400;
+  resize: vertical;
+}
+
+.form input[aria-invalid="true"],
+.form textarea[aria-invalid="true"] {
   border-color: var(--danger);
+}
+
+.wide {
+  flex: 1 1 100%;
+}
+
+.managers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.managers legend {
+  padding: 0 4px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.form .check {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  font-weight: 400;
 }
 
 .formError {

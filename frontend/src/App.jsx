@@ -3,11 +3,11 @@ import { Route, Routes, useNavigate } from "react-router-dom";
 import {
   createPackage,
   deletePackage,
+  fetchCategories,
   fetchDistros,
   fetchPackages,
   updatePackage,
 } from "./api.js";
-import { MANAGERS } from "./data/constants.js";
 import { readSavedDistro, saveDistro } from "./helpers.js";
 import Layout from "./components/Layout.jsx";
 import PackagesPage from "./pages/PackagesPage.jsx";
@@ -26,6 +26,7 @@ import NotFoundPage from "./pages/NotFoundPage.jsx";
 export default function App() {
   const [packages, setPackages] = useState([]);
   const [distros, setDistros] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [distroId, setDistroId] = useState(readSavedDistro);
@@ -37,11 +38,16 @@ export default function App() {
 
     async function load() {
       try {
-        const packageData = await fetchPackages();
-        const distroData = await fetchDistros();
+        // the three requests start at the same time
+        const [packageData, distroData, categoryData] = await Promise.all([
+          fetchPackages(),
+          fetchDistros(),
+          fetchCategories(),
+        ]);
         if (!ignore) {
           setPackages(packageData);
           setDistros(distroData);
+          setCategories(categoryData);
         }
       } catch (err) {
         if (!ignore) setError(err.message);
@@ -56,17 +62,17 @@ export default function App() {
     };
   }, []);
 
+  // the error goes to the form, so it can show it
   async function handleAdd(data) {
-    const newPackage = {
-      ...data,
-      selected: false,
-      recommended: false,
-      managers: MANAGERS,
-      description: "A package you added yourself.",
-      why: "You added it to your own list.",
-    };
-    const created = await createPackage(newPackage);
+    const created = await createPackage(data);
     setPackages((prev) => [...prev, created]);
+  }
+
+  // used by the edit form on the detail page, it also throws the error to the form
+  async function handleEdit(id, changes) {
+    const updated = await updatePackage(id, changes);
+    setPackages((prev) => prev.map((p) => (p.id === id ? updated : p)));
+    return updated;
   }
 
   async function handleToggle(id) {
@@ -80,13 +86,16 @@ export default function App() {
     }
   }
 
+  // returns true if it worked, the detail page goes back to the feed only then
   async function handleDelete(id) {
     try {
       await deletePackage(id);
       setPackages((prev) => prev.filter((p) => p.id !== id));
       setError(null);
+      return true;
     } catch (err) {
       setError(err.message);
+      return false;
     }
   }
 
@@ -131,6 +140,7 @@ export default function App() {
             <PackagesPage
               packages={packages}
               distros={distros}
+              categories={categories}
               distro={distro}
               loading={loading}
               onChooseDistro={handleChooseDistro}
@@ -142,7 +152,15 @@ export default function App() {
         />
         <Route
           path="/packages/:id"
-          element={<PackageDetailPage distros={distros} packages={packages} />}
+          element={
+            <PackageDetailPage
+              distros={distros}
+              packages={packages}
+              categories={categories}
+              onEdit={handleEdit}
+              onDelete={handleDelete}
+            />
+          }
         />
         <Route
           path="/distros"

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { CATEGORIES } from "../data/constants.js";
 import { TRENDS } from "../data/fun.js";
 import {
   canUseFlatpak,
@@ -24,6 +23,7 @@ function newSeed() {
 export default function PackagesPage({
   packages,
   distros,
+  categories,
   distro,
   loading,
   onChooseDistro,
@@ -33,7 +33,7 @@ export default function PackagesPage({
 }) {
   usePageTitle("Feed");
   const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("All");
+  const [category, setCategory] = useState("All"); // "All" or a category id
   const [onlyRecommended, setOnlyRecommended] = useState(false);
   const [onlyAvailable, setOnlyAvailable] = useState(false);
   const [sort, setSort] = useState("random");
@@ -45,7 +45,7 @@ export default function PackagesPage({
 
   let shown = searchByName(packages, search);
   if (category !== "All") {
-    shown = shown.filter((p) => p.category === category);
+    shown = shown.filter((p) => p.category_id === category);
   }
   if (onlyRecommended) {
     shown = shown.filter((p) => p.recommended);
@@ -82,8 +82,9 @@ export default function PackagesPage({
     setCount(PAGE_SIZE);
   }
 
-  function handleCategory(name) {
-    setCategory(name);
+  // "All" or the id of a category
+  function handleCategory(value) {
+    setCategory(value);
     setCount(PAGE_SIZE);
   }
 
@@ -152,17 +153,17 @@ export default function PackagesPage({
           <span>✨ All</span>
           <span className={styles.number}>{packages.length}</span>
         </button>
-        {CATEGORIES.map((c) => (
+        {categories.map((c) => (
           <button
-            key={c}
-            className={category === c ? `${styles.topic} ${styles.active}` : styles.topic}
-            onClick={() => handleCategory(c)}
+            key={c.id}
+            className={category === c.id ? `${styles.topic} ${styles.active}` : styles.topic}
+            onClick={() => handleCategory(c.id)}
           >
             <span>
-              {getCategoryStyle(c).emoji} {c}
+              {getCategoryStyle(c.name).emoji} {c.name}
             </span>
             <span className={styles.number}>
-              {packages.filter((p) => p.category === c).length}
+              {packages.filter((p) => p.category_id === c.id).length}
             </span>
           </button>
         ))}
@@ -224,7 +225,12 @@ export default function PackagesPage({
 
         <section className={`card ${styles.add}`}>
           <h3>Add your own package</h3>
-          <PackageForm onAdd={handleAddPost} />
+          <PackageForm
+            categories={categories}
+            onSubmit={handleAddPost}
+            submitLabel="Add package"
+            resetAfterSave
+          />
         </section>
 
         <div className={styles.toolbar}>

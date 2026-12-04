@@ -2,5 +2,6 @@
   "resource": "packages",
   "title": "name",
   "done": "selected",
-  "sample": { "install": "htop", "type": "package", "category": "Apps" }
+  "sample": { "install": "htop", "type": "package", "category_id": 1 },
+  "categories": "categories"
 }
