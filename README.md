@@ -102,6 +102,30 @@ The two `.env` files must have the same `DB_USER`, `DB_PASSWORD` and `DB_NAME`.
 
 Details per stage: see the ai-log/ folder.
 
+## Stage 2: data logic
+Plain JavaScript in the mockup, no React yet. `mockup/js/packages.js` holds the
+array of packages and the functions that read and change it. The results are
+printed in the browser console (F12 → Console) when `mockup/index.html` opens.
+
+- every package has `id`, `name`, `selected` (the state) and `type`, a fixed
+  label from `TYPES` (`package`, `configuration`, `script`);
+- `listNames`, `countSelected`, `searchByName` read the list;
+- `addPackage`, `toggleSelected`, `deletePackage` return a new array, the
+  original one is not changed (`map`, `filter` and the spread `...`);
+- `addPackage` refuses an empty name and a type that is not in `TYPES`, with a
+  message in the console.
+
+### Stage 2 checklist
+| ID | Requirement | Where (permalink) | How to check |
+| -- | ----------- | ----------------- | ------------ |
+| S2-R1 | JS file linked, logs on page load | [index.html L166-L167](https://github.com/florflorin78/PkgPulse/blob/73d4769/mockup/index.html#L166-L167), [packages.js L11](https://github.com/florflorin78/PkgPulse/blob/73d4769/mockup/js/packages.js#L11) | open page, F12 |
+| S2-R2 | 3+ items with id, name, state, tag | [packages.js L2-L9](https://github.com/florflorin78/PkgPulse/blob/73d4769/mockup/js/packages.js#L2-L9) | read |
+| S2-R3 | list, count, search, add, toggle, delete | [packages.js L13-L65](https://github.com/florflorin78/PkgPulse/blob/73d4769/mockup/js/packages.js#L13-L65), [tests L71-L85](https://github.com/florflorin78/PkgPulse/blob/73d4769/mockup/js/packages.js#L71-L85) | console output |
+| S2-R4 | add rejects empty name and invalid tag | [packages.js L36-L45](https://github.com/florflorin78/PkgPulse/blob/73d4769/mockup/js/packages.js#L36-L45), [L87-L89](https://github.com/florflorin78/PkgPulse/blob/73d4769/mockup/js/packages.js#L87-L89) | last 2 console lines |
+| S2-R5 | original array unchanged after add | [packages.js L52](https://github.com/florflorin78/PkgPulse/blob/73d4769/mockup/js/packages.js#L52), [L77-L79](https://github.com/florflorin78/PkgPulse/blob/73d4769/mockup/js/packages.js#L77-L79) | console line |
+| S2-R6 | README Stage 2 section + AI log | this section, [ai-log/etapa-02.md](ai-log/etapa-02.md) | read |
+| S2-R7 | Stage 2 commits pushed | [69d292b](https://github.com/florflorin78/PkgPulse/commit/69d292b), [398962e](https://github.com/florflorin78/PkgPulse/commit/398962e), [8f43011](https://github.com/florflorin78/PkgPulse/commit/8f43011) | commit history |
+
 ## Stage 3: Vite and React project
 The app now lives in `frontend/`, built with Vite. The data from stage 2
 moved into the main component; the distro grid and search are rendered via JSX.
@@ -319,6 +343,19 @@ Check the database:
     SHOW TABLES;
     SELECT p.name, c.name AS category FROM packages p
       LEFT JOIN categories c ON c.id = p.category_id LIMIT 5;
+
+### Stage 10 checklist
+| ID | Requirement | Where (permalink) | How to check |
+| -- | ----------- | ----------------- | ------------ |
+| S10-R1 | tables with primary and foreign keys | [schema.sql L19-L77](https://github.com/florflorin78/PkgPulse/blob/73d4769/database/schema.sql#L19-L77), [schema.sql L51-L54](https://github.com/florflorin78/PkgPulse/blob/73d4769/database/schema.sql#L51-L54) | `SHOW TABLES;` in the container |
+| S10-R2 | data survives server and container restart | [docker-compose.yml L17-L21](https://github.com/florflorin78/PkgPulse/blob/73d4769/docker-compose.yml#L17-L21), [db.js](https://github.com/florflorin78/PkgPulse/blob/73d4769/backend/src/db.js) | add a package, restart both, refresh |
+| S10-R3 | the list shows the category, brought by JOIN | [packages.js L11-L18](https://github.com/florflorin78/PkgPulse/blob/73d4769/backend/src/routes/packages.js#L11-L18), [categories.js L7-L10](https://github.com/florflorin78/PkgPulse/blob/73d4769/backend/src/routes/categories.js#L7-L10), [PackageCard.jsx L64](https://github.com/florflorin78/PkgPulse/blob/73d4769/frontend/src/components/feed/PackageCard.jsx#L64) | open the feed |
+| S10-R4 | add, edit, toggle and delete from the interface | [PackageForm.jsx](https://github.com/florflorin78/PkgPulse/blob/73d4769/frontend/src/components/feed/PackageForm.jsx), [PackageDetailPage.jsx L49-L64](https://github.com/florflorin78/PkgPulse/blob/73d4769/frontend/src/pages/PackageDetailPage.jsx#L49-L64), [App.jsx L66-L101](https://github.com/florflorin78/PkgPulse/blob/73d4769/frontend/src/App.jsx#L66-L101) | try each one |
+| S10-R5 | no SQL built from values sent by the client | [packages.js L78-L96](https://github.com/florflorin78/PkgPulse/blob/73d4769/backend/src/routes/packages.js#L78-L96), [packages.js L109-L121](https://github.com/florflorin78/PkgPulse/blob/73d4769/backend/src/routes/packages.js#L109-L121) | search for `${` in queries: only fixed text and column names from the whitelist |
+| S10-R6 | .env not on GitHub, the app does not use root | [.gitignore](https://github.com/florflorin78/PkgPulse/blob/73d4769/.gitignore), [backend/.env.example](https://github.com/florflorin78/PkgPulse/blob/73d4769/backend/.env.example), [db.js L7](https://github.com/florflorin78/PkgPulse/blob/73d4769/backend/src/db.js#L7) | repo file list |
+| S10-R7 | compose up starts the database, down -v resets it | [docker-compose.yml](https://github.com/florflorin78/PkgPulse/blob/73d4769/docker-compose.yml), [schema.sql](https://github.com/florflorin78/PkgPulse/blob/73d4769/database/schema.sql) | `docker compose down -v`, then `up -d` |
+| S10-R8 | README Stage 10 section + AI log | [README.md L271-L321](https://github.com/florflorin78/PkgPulse/blob/73d4769/README.md#L271-L321), [ai-log/etapa-10.md](https://github.com/florflorin78/PkgPulse/blob/73d4769/ai-log/etapa-10.md) | read |
+| S10-R9 | commit "Stage 10" pushed | [Stage 10: MariaDB and full CRUD](https://github.com/florflorin78/PkgPulse/commit/73d4769ee146fc971097e545b6adb2b40ec229cd) | commit history |
 
 ## Status
 - [x] Stage 1: static mockup

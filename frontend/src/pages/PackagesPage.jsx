@@ -36,7 +36,8 @@ export default function PackagesPage({
   const [category, setCategory] = useState("All"); // "All" or a category id
   const [onlyRecommended, setOnlyRecommended] = useState(false);
   const [onlyAvailable, setOnlyAvailable] = useState(false);
-  const [sort, setSort] = useState("random");
+  // newest first, so a package you just added is the first post (also after a reload)
+  const [sort, setSort] = useState("newest");
   // a new seed gives a new random order of the feed
   const [seed, setSeed] = useState(newSeed);
   const [toast, setToast] = useState(null);
@@ -125,7 +126,8 @@ export default function PackagesPage({
     setOnlyRecommended(false);
     setOnlyAvailable(false);
     setSort("newest");
-    setCount(PAGE_SIZE);
+    // one more post on the screen, the others stay where they were
+    setCount((prev) => prev + 1);
   }
 
   useEffect(() => {
@@ -243,10 +245,10 @@ export default function PackagesPage({
             aria-label="Search packages"
           />
           <select value={sort} onChange={handleSort} aria-label="Sort packages">
+            <option value="newest">🆕 Newest first</option>
             <option value="random">✨ For you (mixed)</option>
             <option value="popular">Popular first</option>
             <option value="trending">Trending first</option>
-            <option value="newest">Newest first</option>
             <option value="name">A to Z</option>
           </select>
           <button className={styles.shuffle} onClick={handleShuffle} title="Mix the feed again">

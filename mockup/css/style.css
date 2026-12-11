@@ -2,13 +2,29 @@
    Root Variables & Color Palette
    ========================================== */
 :root {
-    --bg-color: #1e1e2e;    
-    --card-bg: #181825;      
-    --text-color: #cdd6f4;    
-    --text-muted: #6c7086;  
-    --border-color: #313244;  
-    --accent-color: #cba6f7;   
-    --accent-hover: #b4befe;
+    /* light theme (Catppuccin Latte) */
+    --bg-color: #eff1f5;
+    --card-bg: #ffffff;
+    --text-color: #4c4f69;
+    --text-muted: #5c5f77;
+    --border-color: #ccd0da;
+    --accent-color: #8839ef;
+    --accent-hover: #7287fd;
+    --on-accent: #ffffff;
+}
+
+/* dark theme (Catppuccin Mocha), when the system uses dark mode */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-color: #1e1e2e;
+        --card-bg: #181825;
+        --text-color: #cdd6f4;
+        --text-muted: #a6adc8;
+        --border-color: #313244;
+        --accent-color: #cba6f7;
+        --accent-hover: #b4befe;
+        --on-accent: #1e1e2e;
+    }
 }
 
 /* ==========================================
@@ -92,7 +108,7 @@ header p {
 
 .item-form button {
     background: var(--accent-color);
-    color: white;
+    color: var(--on-accent);
     border: none;
     padding: 10px;
     border-radius: 8px;
@@ -141,7 +157,7 @@ header p {
     padding: 3px 8px;
     border-radius: 12px;
     background: var(--accent-color);
-    color: #121214;
+    color: var(--on-accent);
     font-weight: 600;
 }
 
@@ -200,7 +216,6 @@ header p {
 }
 
 .search-input:focus {
-    outline: none;
     border-color: var(--accent-color);
 }
 

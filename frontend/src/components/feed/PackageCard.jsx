@@ -57,7 +57,7 @@ export default function PackageCard({ pkg, distro, onToggle, onDelete }) {
         <div>
           <h3 className={styles.title}>
             <Link to={`/packages/${pkg.id}`} data-testid="item-link">
-              {pkg.name}
+              <span data-testid="item-title">{pkg.name}</span>
             </Link>
           </h3>
           <p className={styles.meta}>

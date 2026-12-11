@@ -57,9 +57,11 @@ async function loadPackage(req, res) {
 
 // GET /packages
 router.get("/", async (req, res) => {
-  const [rows] = await pool.query(`${SELECT_PACKAGE} WHERE p.user_id = ? ORDER BY p.id`, [
-    DEMO_USER_ID,
-  ]);
+  // not selected first, then the newest
+  const [rows] = await pool.query(
+    `${SELECT_PACKAGE} WHERE p.user_id = ? ORDER BY p.selected, p.created_at DESC, p.id DESC`,
+    [DEMO_USER_ID]
+  );
   res.json(rows.map(mapPackage));
 });
 

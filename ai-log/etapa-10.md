@@ -34,3 +34,7 @@
 - `/packages/1 OR 1=1` gives 400, because `parseId` accepts only whole numbers.
 - On my laptop port 3306 was taken by an older MariaDB container, so `docker compose up -d` failed with "port is already allocated", and the server reached the old database and got "Access denied". After I stopped the old container it worked on 3306.
 - When the server starts while the container is still "health: starting", the error (ECONNREFUSED) has an empty message, so `server.js` now also prints `err.code`.
+
+## After the feedback
+- The automatic test added a package and reloaded the page, but the feed opened in random order and shows only 12 posts, so the new package was not on the screen. Now the feed opens with "Newest first" (the mixed order is still in the menu and on Shuffle), the server sends the packages not selected first and the newest first, and after adding one there is one more post on the screen.
+- The name of the package on the card also has `data-testid="item-title"`.
