@@ -11,7 +11,7 @@ everything after you install Linux.
 | selected | boolean | toggled from the list, default false |
 | type | fixed values | package, configuration, script |
 | category_id | relation | `categories` table, 11 rows, can be empty (NULL) |
-| user_id | relation | `users` table, the owner of the item (only a demo user until Stage 11) |
+| user_id | relation | `users` table, the owner of the item (taken from the login token) |
 
 Extra fields used by the site: `install` (the name used in the install
 command), `recommended`, `managers` (package managers that have it),
@@ -52,12 +52,15 @@ Deleting a user deletes his packages; deleting a category only empties
         app.js             middleware, routes, 404 and error handling
         db.js              the connection pool to MariaDB
         validation.js      checks the data of a package (same values as constants.js)
-        routes/            /packages (all five operations), /categories and /distros (read only)
+        middleware/auth.js checks the token (requireAuth)
+        routes/            /auth (register, login, me), /packages (all five operations, only
+                           for logged in users), /categories and /distros (read only)
     frontend/
       public/img/rices/    screenshots of the Customize editor (Gallery)
       src/
         main.jsx, App.jsx  start of the app, routes and shared state
-        api.js             every request to the server
+        api.js             every request to the server, the token goes with each one
+        auth/              AuthContext (the logged in user) and ProtectedRoute
         helpers.js         small functions (commands, sorting, saved distro)
         usePageTitle.js    the title of the browser tab
         index.css          colors, themes and shared classes
@@ -93,12 +96,17 @@ cd backend && npm install && npm run dev     # terminal 1, http://localhost:3001
 cd frontend && npm install && npm run dev    # terminal 2, http://localhost:5173
 ```
 The two `.env` files must have the same `DB_USER`, `DB_PASSWORD` and `DB_NAME`.
+`backend/.env` also needs `JWT_SECRET`, a long random text:
+`node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`.
+
+Demo accounts (password `parola123`): `ana@pkgpulse.local` and `bogdan@pkgpulse.local`.
+After a change in `schema.sql`: `docker compose down -v`, then `docker compose up -d`.
 
 ## AI usage
 | Tool | Used for |
 | -------------- | ----------------------------------------- |
 | Gemini | Structuring the project template (stages 1-3) |
-| Claude | Components (stage 4), state, theme and API loading (stages 5-6), form and validation (stage 7), routing and CSS Modules (stage 8), Express backend (stage 9), MariaDB and edit/delete (stage 10) |
+| Claude | Components (stage 4), state, theme and API loading (stages 5-6), form and validation (stage 7), routing and CSS Modules (stage 8), Express backend (stage 9), MariaDB and edit/delete (stage 10), accounts with JWT (stage 11) |
 
 Details per stage: see the ai-log/ folder.
 
@@ -357,6 +365,49 @@ Check the database:
 | S10-R8 | README Stage 10 section + AI log | [README.md L271-L321](https://github.com/florflorin78/PkgPulse/blob/73d4769/README.md#L271-L321), [ai-log/etapa-10.md](https://github.com/florflorin78/PkgPulse/blob/73d4769/ai-log/etapa-10.md) | read |
 | S10-R9 | commit "Stage 10" pushed | [Stage 10: MariaDB and full CRUD](https://github.com/florflorin78/PkgPulse/commit/73d4769ee146fc971097e545b6adb2b40ec229cd) | commit history |
 
+## Stage 11: authentication
+Register and login with hashed passwords (bcrypt) and JWT. Every package
+belongs to a user, and the user id always comes from the token, never from
+the request body. Demo accounts: `ana@pkgpulse.local` and
+`bogdan@pkgpulse.local`, password `parola123`.
+
+How it works:
+- `POST /auth/register` (`nume`, `email`, `parola`) saves only the bcrypt hash of
+  the password and gives back `{ token, user }`; an email that is already used
+  gives 409;
+- `POST /auth/login` gives 401 with the same message for an unknown email and
+  for a wrong password; after 10 wrong tries from the same computer it gives 429
+  for 5 minutes;
+- `GET /auth/me` checks a saved token when the page is reloaded;
+- `requireAuth` (middleware) is in front of `/packages`: without a token or with
+  a bad one the answer is 401;
+- every query on packages has `AND user_id = ?` with `req.user.id`, so the
+  package of another user gives 404 on read, edit and delete;
+- user 1 in `schema.sql` owns the catalog: a new account gets a copy of the 204
+  packages, with nothing selected. Ana has the whole catalog, Bogdan only 84
+  packages with other ones selected, so the two lists are different;
+- the server does not start without a `JWT_SECRET` of at least 32 characters.
+
+In React: `AuthContext` keeps the user, `ProtectedRoute` sends a visitor to
+`/login` and remembers the page he wanted, the token is saved in localStorage
+and `api.js` sends it in the `Authorization: Bearer ...` header. A 401 on a
+protected route logs out by itself. Feed, My Setup, Customize, the package page
+and the new Profile page are private; Distros, Gallery, Learn, Quiz and About
+stay public.
+
+New things for users: a Profile page (my packages, my setup by category,
+"start my setup again"), demo account buttons on the login page, show/hide
+password, a password strength bar, the menu button on phones and a "Try again"
+button when the server does not answer.
+
+localStorage is simple, but any script that runs in the page could read the
+token; real apps often use httpOnly cookies. For this project it is accepted.
+
+    curl -s -X POST localhost:3001/auth/login -H "Content-Type: application/json" \
+      -d '{"email":"ana@pkgpulse.local","parola":"parola123"}'
+    curl localhost:3001/packages                                   # 401
+    curl -H "Authorization: Bearer <token>" localhost:3001/packages  # only Ana's packages
+
 ## Status
 - [x] Stage 1: static mockup
 - [x] Stage 2: data logic in JavaScript
@@ -368,4 +419,5 @@ Check the database:
 - [x] Stage 8: routing and detail page
 - [x] Stage 9: own backend with Express
 - [x] Stage 10: MariaDB and full CRUD
-- [ ] Stage 11: authentication with JWT
+- [x] Stage 11: authentication with JWT
+- [ ] Stage 12: Docker Compose

@@ -3,6 +3,8 @@ import cors from "cors";
 import packagesRouter from "./routes/packages.js";
 import categoriesRouter from "./routes/categories.js";
 import distrosRouter from "./routes/distros.js";
+import authRouter from "./routes/auth.js";
+import { requireAuth } from "./middleware/auth.js";
 
 const app = express();
 
@@ -17,7 +19,9 @@ app.get("/health", (req, res) => {
   res.json({ status: "ok" });
 });
 
-app.use("/packages", packagesRouter);
+app.use("/auth", authRouter);
+// everything under /packages needs a valid token
+app.use("/packages", requireAuth, packagesRouter);
 app.use("/categories", categoriesRouter);
 app.use("/distros", distrosRouter);
 

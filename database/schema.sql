@@ -1,4 +1,4 @@
--- PkgPulse database, Stage 10
+-- PkgPulse database, Stage 11
 -- Runs by itself the first time the MariaDB container starts
 -- (mounted in /docker-entrypoint-initdb.d by docker-compose.yml).
 -- To run it again: docker compose down -v, then docker compose up -d
@@ -90,9 +90,18 @@ INSERT INTO categories (name) VALUES
   ('Apps'),
   ('System packages');
 
--- Stage 10: one demo user; the login comes in Stage 11 (the password is not used yet)
-INSERT INTO users (id, name, email, password_hash)
-VALUES (1, 'Demo User', 'demo@pkgpulse.local', 'not-set-until-s11');
+-- Users. 1 is not a person: it owns the catalog that every new account gets a copy of,
+-- and nobody knows its password, so nobody can log in with it.
+-- Ana and Bogdan are demo accounts (bcrypt hash, cost 10).
+-- Each hash has its own salt, so the same password gives two different hashes.
+-- Only for the demo: real accounts are made with /auth/register.
+INSERT INTO users (id, name, email, password_hash) VALUES
+  (1, 'PkgPulse catalog', 'catalog@pkgpulse.local',
+   '$2b$10$A6X5BPyEd2yokppXB/lGnOwh751WICSpKu4uqYObMob3.7wXALKPy'),
+  (2, 'Ana Demo', 'ana@pkgpulse.local',
+   '$2b$10$enFCkdOP7uYQFByA0LeZZes3.M3O4eruf7Haeph.AuWYlgtyoIIXG'),
+  (3, 'Bogdan Demo', 'bogdan@pkgpulse.local',
+   '$2b$10$jYb2fFL4cIwVRGS08vRMmuxcBCGEe6k9fcMtkVM0fKazw5NSfoNRO');
 
 INSERT INTO packages (user_id, category_id, name, install, selected, type, managers,
   recommended, trending, description, why, highlight, flatpak, video, image) VALUES
@@ -300,6 +309,21 @@ INSERT INTO packages (user_id, category_id, name, install, selected, type, manag
   (1, 9, 'MTR', 'mtr', FALSE, 'package', 'apt,dnf,zypper,pacman', FALSE, FALSE, 'Shows the path of your network traffic and where it gets slow.', 'Helps when the internet is slow.', 'Finds where the internet gets slow', NULL, NULL, NULL),
   (1, 1, 'Niri', 'niri', FALSE, 'configuration', 'dnf,pacman', FALSE, TRUE, 'A scrolling tiling window manager for Wayland: new windows open in a long row that you scroll through.', 'One of the fastest growing window managers in 2026, and windows never get too small.', 'Windows in an endless scrolling row', NULL, NULL, NULL),
   (1, 5, 'Zen Browser', 'zen-browser', FALSE, 'package', '', FALSE, TRUE, 'A browser based on Firefox, with vertical tabs and a calm, clean design.', 'Very popular with ricers because it looks good with any theme.', 'Vertical tabs and a calm design', 'app.zen_browser.zen', NULL, NULL);
+
+-- Ana gets the whole catalog, with Hyprland, Zsh and Alacritty in her setup
+INSERT INTO packages (user_id, category_id, name, install, selected, type, managers,
+  recommended, trending, description, why, highlight, flatpak, video, image)
+SELECT 2, category_id, name, install, selected, type, managers,
+  recommended, trending, description, why, highlight, flatpak, video, image
+FROM packages WHERE user_id = 1;
+
+-- Bogdan gets only the terminal, development, internet and gaming packages,
+-- with other ones in his setup, so the two lists are clearly different
+INSERT INTO packages (user_id, category_id, name, install, selected, type, managers,
+  recommended, trending, description, why, highlight, flatpak, video, image)
+SELECT 3, category_id, name, install, name IN ('Steam', 'Discord', 'Visual Studio Code'), type,
+  managers, recommended, trending, description, why, highlight, flatpak, video, image
+FROM packages WHERE user_id = 1 AND category_id IN (3, 4, 5, 8);
 
 INSERT INTO distros (id, name, manager, color, level, for_who, description, website, based_on,
   desktop, release_cycle, highlight, features, pros, cons, trending, video) VALUES

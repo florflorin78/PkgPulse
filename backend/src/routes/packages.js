@@ -4,8 +4,8 @@ import { parseId, validatePackage } from "../validation.js";
 
 const router = Router();
 
-// Stage 10: a fixed demo user. In Stage 11 it is replaced by the id from the token.
-const DEMO_USER_ID = 1;
+// Ownership rule: every query filters by req.user.id, the id from the token,
+// never by a user_id sent by the client.
 
 // JOIN with categories, so the answer also has the name of the category
 const SELECT_PACKAGE = `
@@ -47,7 +47,7 @@ async function loadPackage(req, res) {
     res.status(400).json({ error: "Invalid id" });
     return null;
   }
-  const pkg = await getPackage(id, DEMO_USER_ID);
+  const pkg = await getPackage(id, req.user.id);
   if (!pkg) {
     res.status(404).json({ error: "Package not found" });
     return null;
@@ -60,7 +60,7 @@ router.get("/", async (req, res) => {
   // not selected first, then the newest
   const [rows] = await pool.query(
     `${SELECT_PACKAGE} WHERE p.user_id = ? ORDER BY p.selected, p.created_at DESC, p.id DESC`,
-    [DEMO_USER_ID]
+    [req.user.id]
   );
   res.json(rows.map(mapPackage));
 });
@@ -83,7 +83,7 @@ router.post("/", async (req, res) => {
        recommended, description, why)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
-      DEMO_USER_ID,
+      req.user.id,
       data.category_id,
       data.name,
       data.install,
@@ -95,7 +95,7 @@ router.post("/", async (req, res) => {
       data.why,
     ]
   );
-  res.status(201).json(await getPackage(result.insertId, DEMO_USER_ID));
+  res.status(201).json(await getPackage(result.insertId, req.user.id));
 });
 
 // PATCH /packages/:id (changes only the fields that were sent)
@@ -118,16 +118,16 @@ router.patch("/:id", async (req, res) => {
   await pool.query(`UPDATE packages SET ${set} WHERE id = ? AND user_id = ?`, [
     ...columns.map((col) => toColumn(data[col])),
     pkg.id,
-    DEMO_USER_ID,
+    req.user.id,
   ]);
-  res.json(await getPackage(pkg.id, DEMO_USER_ID));
+  res.json(await getPackage(pkg.id, req.user.id));
 });
 
 // DELETE /packages/:id
 router.delete("/:id", async (req, res) => {
   const pkg = await loadPackage(req, res);
   if (!pkg) return;
-  await pool.query("DELETE FROM packages WHERE id = ? AND user_id = ?", [pkg.id, DEMO_USER_ID]);
+  await pool.query("DELETE FROM packages WHERE id = ? AND user_id = ?", [pkg.id, req.user.id]);
   res.status(204).end();
 });
 

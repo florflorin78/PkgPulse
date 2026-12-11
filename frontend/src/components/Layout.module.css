@@ -26,6 +26,7 @@
   border-radius: 8px;
   color: #fff;
   text-decoration: none;
+  transition: background 0.15s;
 }
 
 .link:hover,
@@ -33,26 +34,98 @@
   background: rgba(255, 255, 255, 0.2);
 }
 
-.count {
-  margin: 0 0 0 auto;
+.active {
+  font-weight: 600;
 }
 
-.theme {
+.right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.count {
+  font-size: 0.9rem;
+  opacity: 0.9;
+}
+
+.user {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 4px;
+  border-radius: 999px;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.user:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #fff;
+  color: #7c3aed;
+  font-weight: 700;
+}
+
+.outline,
+.menuButton {
   padding: 6px 12px;
   border: 1px solid rgba(255, 255, 255, 0.6);
   border-radius: 8px;
   background: transparent;
   color: #fff;
+  font: inherit;
 }
 
-.theme:hover {
+.outline:hover,
+.menuButton:hover {
   background: rgba(255, 255, 255, 0.15);
+}
+
+.signup {
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: #fff;
+  color: #7c3aed;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* only on small screens */
+.menuButton {
+  display: none;
+  margin-left: auto;
 }
 
 .main {
   max-width: 1200px;
   margin: 0 auto;
   padding: 16px;
+  outline: none;
+}
+
+.errorBox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+}
+
+.errorBox p {
+  margin: 0;
 }
 
 .footer {
@@ -61,8 +134,32 @@
   color: var(--muted);
 }
 
-@media (max-width: 700px) {
-  .count {
+@media (max-width: 800px) {
+  .menuButton {
+    display: block;
+  }
+
+  /* the links go under the header, one per row */
+  .nav {
+    display: none;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .nav.open {
+    display: flex;
+  }
+
+  .link {
+    padding: 10px 12px;
+  }
+
+  .right {
+    width: 100%;
     margin-left: 0;
+  }
+
+  .count {
+    display: none;
   }
 }
