@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext.jsx";
 import usePageTitle from "../usePageTitle.js";
+import AuthSide from "../components/AuthSide.jsx";
 import styles from "./AuthForm.module.css";
 
 const DEMO_ACCOUNTS = [
@@ -52,80 +53,83 @@ export default function LoginPage() {
   }
 
   return (
-    <section className={styles.wrap}>
-      <div className={styles.intro}>
-        <span className={styles.logo} aria-hidden="true">
-          🐧
-        </span>
-        <h2>Welcome back</h2>
-        <p>Log in to see your packages, your setup and your install command.</p>
-      </div>
-
-      <form className={`card ${styles.form}`} onSubmit={handleSubmit} noValidate>
-        <label>
-          Email
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            autoComplete="email"
-            data-testid="login-email"
-          />
-        </label>
-        <label>
-          Password
-          <span className={styles.passwordRow}>
-            <input
-              type={showPassword ? "text" : "password"}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete="current-password"
-              data-testid="login-password"
-            />
-            <button
-              type="button"
-              className={styles.show}
-              onClick={() => setShowPassword(!showPassword)}
-              aria-pressed={showPassword}
-            >
-              {showPassword ? "Hide" : "Show"}
-            </button>
+    <div className={styles.split}>
+      <section className={styles.wrap}>
+        <div className={styles.intro}>
+          <span className={styles.logo} aria-hidden="true">
+            🐧
           </span>
-        </label>
+          <h2>Welcome back</h2>
+          <p>Log in to see your packages, your setup and your install command.</p>
+        </div>
 
-        {error && (
-          <p className="error" role="alert" data-testid="login-error">
-            {error}
-          </p>
-        )}
+        <form className={`card ${styles.form}`} onSubmit={handleSubmit} noValidate>
+          <label>
+            Email
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+              data-testid="login-email"
+            />
+          </label>
+          <label>
+            Password
+            <span className={styles.passwordRow}>
+              <input
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
+                data-testid="login-password"
+              />
+              <button
+                type="button"
+                className={styles.show}
+                onClick={() => setShowPassword(!showPassword)}
+                aria-pressed={showPassword}
+              >
+                {showPassword ? "Hide" : "Show"}
+              </button>
+            </span>
+          </label>
 
-        <button
-          type="submit"
-          className="btn-primary"
-          disabled={sending}
-          data-testid="login-submit"
-        >
-          {sending ? "Checking..." : "Log in"}
-        </button>
+          {error && (
+            <p className="error" role="alert" data-testid="login-error">
+              {error}
+            </p>
+          )}
 
-        <p className={styles.alt}>
-          No account? <Link to="/register">Create one</Link>
-        </p>
-      </form>
-
-      <div className={styles.demo}>
-        <p>Just looking? Try a demo account</p>
-        {DEMO_ACCOUNTS.map((a) => (
           <button
-            key={a.email}
-            type="button"
-            className="btn-secondary"
-            onClick={() => fillDemo(a.email)}
+            type="submit"
+            className="btn-primary"
+            disabled={sending}
+            data-testid="login-submit"
           >
-            {a.name}
+            {sending ? "Checking..." : "Log in"}
           </button>
-        ))}
-      </div>
-    </section>
+
+          <p className={styles.alt}>
+            No account? <Link to="/register">Create one</Link>
+          </p>
+        </form>
+
+        <div className={styles.demo}>
+          <p>Just looking? Try a demo account</p>
+          {DEMO_ACCOUNTS.map((a) => (
+            <button
+              key={a.email}
+              type="button"
+              className="btn-secondary"
+              onClick={() => fillDemo(a.email)}
+            >
+              {a.name}
+            </button>
+          ))}
+        </div>
+      </section>
+      <AuthSide />
+    </div>
   );
 }

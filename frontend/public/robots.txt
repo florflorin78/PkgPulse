@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+# the private pages do not need to be in search results
+Disallow: /profile
+Disallow: /setup
+Disallow: /customize
+
+# change pkgpulse.example.com with your real address
+Sitemap: https://pkgpulse.example.com/sitemap.xml

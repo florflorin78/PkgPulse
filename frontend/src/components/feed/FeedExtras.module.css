@@ -2,10 +2,19 @@
 .tip {
   animation: rise 0.45s ease-out both;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 16px;
   background: var(--card);
   box-shadow: var(--shadow);
   overflow: hidden;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+
+.spotlight:hover,
+.tip:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.1);
 }
 
 .head {
@@ -38,6 +47,7 @@
 
 .foot {
   display: flex;
+  border-top: 1px solid var(--border);
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -62,6 +72,7 @@
 }
 
 .tipEmoji {
+  flex-shrink: 0;
   font-size: 3rem;
   animation: wiggle 2.5s ease-in-out infinite;
 }
@@ -80,8 +91,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .spotlight,
+  .tip,
   .tipEmoji {
     animation: none;
+  }
+
+  .spotlight:hover,
+  .tip:hover {
+    transform: none;
   }
 }
 

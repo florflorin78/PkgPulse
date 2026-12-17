@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, useEffect, useState } from "react";
 import { Route, Routes, useNavigate } from "react-router-dom";
 import {
   createPackage,
@@ -14,22 +14,29 @@ import ProtectedRoute from "./auth/ProtectedRoute.jsx";
 import Layout from "./components/Layout.jsx";
 import PackagesPage from "./pages/PackagesPage.jsx";
 import PackageDetailPage from "./pages/PackageDetailPage.jsx";
-import DistrosPage from "./pages/DistrosPage.jsx";
-import DistroDetailPage from "./pages/DistroDetailPage.jsx";
-import CustomizePage from "./pages/CustomizePage.jsx";
-import SetupPage from "./pages/SetupPage.jsx";
-import GalleryPage from "./pages/GalleryPage.jsx";
-import LearnPage from "./pages/LearnPage.jsx";
-import GuidePage from "./pages/GuidePage.jsx";
-import QuizPage from "./pages/QuizPage.jsx";
-import AboutPage from "./pages/AboutPage.jsx";
+import HomePage from "./pages/HomePage.jsx";
+import NotFoundPage from "./pages/NotFoundPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
-import ProfilePage from "./pages/ProfilePage.jsx";
-import NotFoundPage from "./pages/NotFoundPage.jsx";
+
+// The other pages are downloaded only when someone opens them,
+// so the first page loads faster.
+const DistrosPage = lazy(() => import("./pages/DistrosPage.jsx"));
+const DistroDetailPage = lazy(() => import("./pages/DistroDetailPage.jsx"));
+const CustomizePage = lazy(() => import("./pages/CustomizePage.jsx"));
+const SetupPage = lazy(() => import("./pages/SetupPage.jsx"));
+const GalleryPage = lazy(() => import("./pages/GalleryPage.jsx"));
+const LearnPage = lazy(() => import("./pages/LearnPage.jsx"));
+const GuidePage = lazy(() => import("./pages/GuidePage.jsx"));
+const QuizPage = lazy(() => import("./pages/QuizPage.jsx"));
+const AboutPage = lazy(() => import("./pages/AboutPage.jsx"));
+const ProfilePage = lazy(() => import("./pages/ProfilePage.jsx"));
+const DonatePage = lazy(() => import("./pages/DonatePage.jsx"));
+const TermsPage = lazy(() => import("./pages/TermsPage.jsx"));
+const PrivacyPage = lazy(() => import("./pages/PrivacyPage.jsx"));
 
 export default function App() {
-  const { user } = useAuth();
+  const { user, checking } = useAuth();
   const userId = user ? user.id : null;
   const [packages, setPackages] = useState([]);
   // the id of the user whose packages are in the state
@@ -37,6 +44,8 @@ export default function App() {
   const [distros, setDistros] = useState([]);
   const [categories, setCategories] = useState([]);
   const [publicLoading, setPublicLoading] = useState(true);
+  // the free hosting puts the server to sleep, the first request can take a minute
+  const [waking, setWaking] = useState(false);
   const [error, setError] = useState(null);
   const [distroId, setDistroId] = useState(readSavedDistro);
   // a new number loads the data again (the "Try again" button)
@@ -46,6 +55,8 @@ export default function App() {
   // distros and categories are public, they are loaded once
   useEffect(() => {
     let ignore = false; // skip updates after unmount
+    // if the server does not answer in 4 seconds, the visitor is told why
+    const slowTimer = setTimeout(() => setWaking(true), 4000);
 
     async function load() {
       try {
@@ -58,13 +69,18 @@ export default function App() {
       } catch (err) {
         if (!ignore) setError(err.message);
       } finally {
-        if (!ignore) setPublicLoading(false);
+        clearTimeout(slowTimer);
+        if (!ignore) {
+          setPublicLoading(false);
+          setWaking(false);
+        }
       }
     }
 
     load();
     return () => {
       ignore = true;
+      clearTimeout(slowTimer);
     };
   }, [reloadKey]);
 
@@ -111,11 +127,15 @@ export default function App() {
 
   async function handleToggle(id) {
     const pkg = packages.find((p) => p.id === id);
+    // the checkbox changes at once, without waiting for the server
+    setPackages((prev) => prev.map((p) => (p.id === id ? { ...p, selected: !pkg.selected } : p)));
     try {
       const updated = await updatePackage(id, { selected: !pkg.selected });
       setPackages((prev) => prev.map((p) => (p.id === id ? updated : p)));
       setError(null);
     } catch (err) {
+      // the server said no, so the old value comes back
+      setPackages((prev) => prev.map((p) => (p.id === id ? pkg : p)));
       setError(err.message);
     }
   }
@@ -187,6 +207,7 @@ export default function App() {
             total={myPackages.length}
             selected={selectedCount}
             error={error}
+            waking={waking}
             onRetry={handleRetry}
           />
         }
@@ -218,12 +239,19 @@ export default function App() {
           element={<QuizPage distros={distros} onChoose={handleChooseDistro} />}
         />
         <Route path="/about" element={<AboutPage />} />
+        <Route path="/donate" element={<DonatePage />} />
+        <Route path="/terms" element={<TermsPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
 
-        {/* private pages: only for logged in users */}
-        <Route element={<ProtectedRoute />}>
-          <Route
-            path="/"
-            element={
+        {/* the home page: the feed for a logged in user, the presentation for a visitor */}
+        <Route
+          path="/"
+          element={
+            checking ? (
+              <p className="info" data-testid="loading">
+                Checking your session...
+              </p>
+            ) : user ? (
               <PackagesPage
                 packages={myPackages}
                 distros={distros}
@@ -235,8 +263,14 @@ export default function App() {
                 onToggle={handleToggle}
                 onDelete={handleDelete}
               />
-            }
-          />
+            ) : (
+              <HomePage distros={distros} />
+            )
+          }
+        />
+
+        {/* private pages: only for logged in users */}
+        <Route element={<ProtectedRoute />}>
           <Route
             path="/packages/:id"
             element={

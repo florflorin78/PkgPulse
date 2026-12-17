@@ -1,0 +1,110 @@
+.gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.main {
+  display: block;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #111;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+.picture {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: top;
+  transition: transform 0.4s;
+  animation: fade 0.4s ease-out;
+}
+
+.main:hover .picture {
+  transform: scale(1.02);
+}
+
+.offline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 9;
+  color: #ccc;
+}
+
+.caption {
+  margin: 0;
+  font-weight: 600;
+}
+
+.credit {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.thumbs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+}
+
+.thumb {
+  flex: none;
+  width: 140px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: #111;
+  overflow: hidden;
+  opacity: 0.7;
+  transition: opacity 0.2s, border-color 0.2s;
+}
+
+.thumb img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top;
+}
+
+.thumb:hover,
+.current {
+  opacity: 1;
+}
+
+.current {
+  border-color: var(--accent);
+}
+
+.zoom {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.85);
+  color: #fff;
+  cursor: zoom-out;
+}
+
+.zoom img {
+  max-width: 100%;
+  max-height: 85vh;
+  border-radius: 8px;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

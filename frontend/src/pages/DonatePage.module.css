@@ -1,0 +1,331 @@
+/* the top: a warm band with the text and Alma */
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  margin: 8px 0 28px;
+  padding: 36px 44px;
+  overflow: hidden;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 85% 50%, rgba(255, 255, 255, 0.25), transparent 40%),
+    linear-gradient(120deg, #be185d, #db2777 45%, #f59e0b);
+  color: #fff;
+  animation: rise 0.6s ease both;
+}
+
+.heroText {
+  max-width: 600px;
+}
+
+.hero h1 {
+  margin: 8px 0 12px;
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  line-height: 1.1;
+}
+
+.hero p {
+  margin: 0;
+  font-size: 1.1rem;
+  opacity: 0.95;
+}
+
+.heart {
+  display: inline-block;
+  font-size: 2.6rem;
+  animation: beat 1.6s ease-in-out infinite;
+}
+
+.heroMascot {
+  position: relative;
+  flex: none;
+}
+
+/* small hearts that go up from the mascot */
+.floatHeart {
+  position: absolute;
+  bottom: 60%;
+  left: 50%;
+  font-size: 1.3rem;
+  opacity: 0;
+  animation: up 3.6s ease-in infinite;
+}
+
+.floatHeart:nth-child(2) {
+  left: 25%;
+  animation-delay: 1.2s;
+}
+
+.floatHeart:nth-child(3) {
+  left: 72%;
+  animation-delay: 2.4s;
+}
+
+/* section titles */
+.kicker {
+  margin: 0 0 6px;
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0 0 18px;
+  font-size: clamp(1.4rem, 2.8vw, 2rem);
+}
+
+.cell {
+  display: flex;
+}
+
+/* the 3 promises */
+.promises {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 52px;
+}
+
+.promise {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+}
+
+.promise p {
+  margin: 0;
+}
+
+.icon,
+.wayIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  font-size: 1.5rem;
+}
+
+/* the donation buttons */
+.ways {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 18px;
+  margin-bottom: 44px;
+}
+
+.way {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 24px 20px 20px;
+  overflow: hidden;
+  text-decoration: none;
+  transition:
+    transform 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+/* a colored line on top, a different color for each provider */
+.way::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: var(--accent);
+}
+
+.kofi::before {
+  background: #29abe0;
+}
+
+.paypal::before {
+  background: #0070ba;
+}
+
+.github::before {
+  background: #db2777;
+}
+
+.way:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+  box-shadow: 0 18px 36px -20px rgba(124, 58, 237, 0.6);
+}
+
+.way:hover .wayIcon {
+  transform: scale(1.1) rotate(-6deg);
+}
+
+.wayIcon {
+  margin-bottom: 6px;
+  transition: transform 0.2s;
+}
+
+.way h3,
+.way p {
+  margin: 0;
+}
+
+.way p {
+  flex: 1;
+  color: var(--muted);
+}
+
+.way :global(.btn-primary) {
+  margin-top: 14px;
+  text-align: center;
+}
+
+/* what it helps with + free ways, side by side */
+.twoColumns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 40px;
+}
+
+.box {
+  width: 100%;
+  padding: 24px;
+}
+
+.box h2 {
+  margin: 0 0 14px;
+  font-size: 1.25rem;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.listIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+}
+
+/* the thank you row */
+.thanks {
+  margin-bottom: 24px;
+  padding: 28px 20px;
+  border: 2px dashed var(--border);
+  border-radius: 20px;
+  text-align: center;
+}
+
+.thanksRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.thanks p {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.legal {
+  max-width: 760px;
+  margin: 0 auto 40px;
+  text-align: center;
+}
+
+@keyframes beat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  15% {
+    transform: scale(1.18);
+  }
+  30% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes up {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.6);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-90px) scale(1.1);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@media (max-width: 760px) {
+  .hero {
+    flex-direction: column;
+    padding: 26px 22px;
+    text-align: center;
+  }
+
+  .heroMascot svg {
+    width: 130px;
+    height: 130px;
+  }
+
+  .twoColumns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero,
+  .heart {
+    animation: none;
+  }
+
+  .floatHeart {
+    display: none;
+  }
+
+  .way,
+  .wayIcon {
+    transition: none;
+  }
+}

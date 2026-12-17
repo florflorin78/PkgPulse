@@ -51,10 +51,11 @@ export default function PackageCard({ pkg, distro, onToggle, onDelete }) {
         <span
           className={styles.avatar}
           style={{ background: `linear-gradient(135deg, ${look.from}, ${look.to})` }}
+          aria-hidden="true"
         >
           {look.emoji}
         </span>
-        <div>
+        <div className={styles.names}>
           <h3 className={styles.title}>
             <Link to={`/packages/${pkg.id}`} data-testid="item-link">
               <span data-testid="item-title">{pkg.name}</span>
@@ -65,6 +66,7 @@ export default function PackageCard({ pkg, distro, onToggle, onDelete }) {
           </p>
         </div>
         <div className={styles.badges}>
+          {pkg.selected && <span className={styles.inSetup}>✓ in setup</span>}
           {pkg.trending && <span className="badge badge-trending">🔥 trending</span>}
           {pkg.recommended && <span className="badge badge-recommended">recommended</span>}
         </div>
@@ -79,7 +81,7 @@ export default function PackageCard({ pkg, distro, onToggle, onDelete }) {
       )}
 
       <div className={styles.body}>
-        {pkg.description && <p>{pkg.description}</p>}
+        {pkg.description && <p className={styles.description}>{pkg.description}</p>}
         {pkg.why && (
           <p className={styles.why}>
             <strong>Why install it?</strong> {pkg.why}
@@ -98,18 +100,13 @@ export default function PackageCard({ pkg, distro, onToggle, onDelete }) {
           ))}
           {pkg.flatpak && <span className={styles.yes}>✓ flathub</span>}
         </p>
-        <a
-          className={styles.watch}
-          href={youtubeSearch(pkg.name)}
-          target="_blank"
-          rel="noreferrer"
-        >
-          ▶ Watch tutorials on YouTube
+        <a className={styles.watch} href={youtubeSearch(pkg.name)} target="_blank" rel="noreferrer">
+          <span aria-hidden="true">▶</span> Watch tutorials on YouTube
         </a>
       </div>
 
       <div className={styles.actions}>
-        <label className={styles.action}>
+        <label className={pkg.selected ? `${styles.action} ${styles.added}` : styles.action}>
           <input
             type="checkbox"
             checked={pkg.selected}
@@ -129,6 +126,9 @@ export default function PackageCard({ pkg, distro, onToggle, onDelete }) {
           )}
         </label>
         <Link to={`/packages/${pkg.id}`} className={styles.action}>
+          <span className={styles.icon} aria-hidden="true">
+            🔎
+          </span>{" "}
           Details
         </Link>
         <button
@@ -137,6 +137,9 @@ export default function PackageCard({ pkg, distro, onToggle, onDelete }) {
           aria-label={`Delete ${pkg.name}`}
           data-testid="item-delete"
         >
+          <span className={styles.icon} aria-hidden="true">
+            🗑
+          </span>{" "}
           Delete
         </button>
       </div>

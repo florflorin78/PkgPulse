@@ -5,10 +5,19 @@
   align-items: center;
   gap: 8px;
   padding: 20px;
-  border-radius: 14px;
+  border-radius: 16px;
   color: #fff;
   text-align: center;
   box-shadow: var(--shadow);
+  transition: transform 0.2s;
+}
+
+.meme:hover {
+  transform: rotate(-0.6deg) scale(1.01);
+}
+
+.meme:hover .emoji {
+  transform: scale(1.15) rotate(8deg);
 }
 
 .tag {
@@ -17,6 +26,7 @@
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.3);
   font-size: 0.75rem;
+  font-weight: 700;
 }
 
 .top,
@@ -29,6 +39,18 @@
 
 .emoji {
   font-size: 3.5rem;
+  transition: transform 0.3s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meme {
+    animation: none;
+  }
+
+  .meme:hover,
+  .meme:hover .emoji {
+    transform: none;
+  }
 }
 
 @keyframes rise {

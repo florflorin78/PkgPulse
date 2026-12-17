@@ -8,6 +8,12 @@ export const pool = mysql.createPool({
   password: process.env.DB_PASSWORD || "",
   database: process.env.DB_NAME || "pkgpulse",
   charset: "utf8mb4",
+  // cloud databases (like TiDB Cloud) accept only encrypted connections
+  ssl: process.env.DB_SSL === "true" ? { minVersion: "TLSv1.2", rejectUnauthorized: true } : undefined,
   waitForConnections: true,
   connectionLimit: 10,
+  // do not wait forever when the database does not answer
+  connectTimeout: 10000,
+  // cloud databases close the connections that do nothing for a while
+  enableKeepAlive: true,
 });

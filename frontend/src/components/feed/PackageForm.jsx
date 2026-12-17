@@ -116,7 +116,7 @@ export default function PackageForm({
 
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate data-testid="form">
-      <label>
+      <label className={styles.long}>
         Name
         <input
           type="text"
@@ -129,7 +129,7 @@ export default function PackageForm({
         />
       </label>
 
-      <label>
+      <label className={styles.long}>
         Install name
         <input
           type="text"
@@ -197,7 +197,7 @@ export default function PackageForm({
       </fieldset>
 
       {showStatus && (
-        <label className={styles.check}>
+        <label className={`${styles.check} ${styles.status}`}>
           <input
             type="checkbox"
             checked={selected}
@@ -208,7 +208,12 @@ export default function PackageForm({
         </label>
       )}
 
-      <button type="submit" className="btn-primary" disabled={sending} data-testid="form-submit">
+      <button
+        type="submit"
+        className={`btn-primary ${styles.submit}`}
+        disabled={sending}
+        data-testid="form-submit"
+      >
         {sending ? "Saving..." : submitLabel}
       </button>
 

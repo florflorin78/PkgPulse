@@ -94,3 +94,13 @@ export function register(name, email, password) {
 export function fetchMe() {
   return request("/auth/me");
 }
+
+// everything the server stores about the user (for the "Download my data" button)
+export function exportMyData() {
+  return request("/auth/me/export");
+}
+
+// the password is asked again, to be sure that it is the owner
+export function deleteAccount(password) {
+  return request("/auth/me", { method: "DELETE", body: JSON.stringify({ parola: password }) });
+}

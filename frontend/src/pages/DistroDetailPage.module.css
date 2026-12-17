@@ -1,82 +1,368 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
 }
 
 .back {
+  align-self: flex-start;
+  padding: 6px 12px;
+  border-radius: 999px;
+  color: var(--muted);
   font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background 0.15s,
+    color 0.15s;
 }
 
+.back:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* the big header, in the color of the distro */
 .cover {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 24px;
-  padding: 28px;
-  border-radius: 16px;
+  gap: 32px;
+  overflow: hidden;
+  padding: 36px 40px;
+  border-radius: 22px;
+  background:
+    radial-gradient(
+      circle at 15% 40%,
+      rgba(255, 255, 255, 0.22),
+      transparent 35%
+    ),
+    linear-gradient(135deg, var(--distro), #111827 85%);
+  color: #fff;
+  animation: rise 0.6s ease both;
+}
+
+/* small dots in the back, like on the other pages */
+.cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    rgba(255, 255, 255, 0.16) 1.5px,
+    transparent 1.5px
+  );
+  background-size: 22px 22px;
+  mask-image: linear-gradient(90deg, #000, transparent 70%);
+  pointer-events: none;
+}
+
+.mascot {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.18);
+  animation: pop 0.7s 0.15s ease both;
+}
+
+.intro {
+  position: relative;
+  min-width: 0;
+}
+
+.intro h1 {
+  margin: 10px 0 6px;
+  font-size: clamp(2rem, 4.5vw, 3rem);
+  line-height: 1.05;
+}
+
+.intro p {
+  max-width: 640px;
+  margin: 0 0 10px;
+  opacity: 0.95;
+}
+
+.highlight {
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  padding: 3px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.2);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.features li {
+  padding: 5px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 0.88rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.chooseButton,
+.chosenButton,
+.ghostButton {
+  padding: 11px 20px;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.chooseButton {
+  border: none;
+  background: #fff;
+  color: #111827;
+}
+
+.chosenButton {
+  border: 2px solid #fff;
+  background: rgba(255, 255, 255, 0.2);
   color: #fff;
 }
 
-.cover h2 {
-  margin: 0 0 6px;
-  font-size: 2rem;
+.ghostButton {
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  color: #fff;
 }
 
-.cover p {
-  margin: 0 0 10px;
-  max-width: 600px;
+.chooseButton:hover,
+.chosenButton:hover,
+.ghostButton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
 }
 
-.looks h3 {
-  margin-top: 0;
+/* the cards under the header */
+.section {
+  padding: 22px 24px;
+  border-radius: 16px;
 }
 
-.looks > div {
+.title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  font-size: 1.25rem;
+}
+
+.title span {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  font-size: 1.1rem;
+}
+
+.drawing {
+  overflow: hidden;
   border-radius: 12px;
 }
 
 .columns {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 16px;
+  gap: 20px;
 }
 
-.columns h3 {
-  margin-top: 0;
+/* both cards in a row get the same height */
+.columns > .section {
+  height: 100%;
+  box-sizing: border-box;
 }
 
 .facts {
   display: grid;
   grid-template-columns: max-content 1fr;
-  gap: 8px 16px;
-  margin: 0 0 16px;
+  margin: 0 0 18px;
+}
+
+.facts dt,
+.facts dd {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
 }
 
 .facts dt {
-  font-weight: 600;
+  padding-right: 16px;
   color: var(--muted);
+  font-weight: 600;
 }
 
 .facts dd {
   margin: 0;
 }
 
+.facts code {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 14px 0 0;
+  font-weight: 600;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  position: relative;
+  padding: 8px 0 8px 28px;
+  border-bottom: 1px solid var(--border);
+}
+
+.list li:last-child {
+  border-bottom: none;
+}
+
+.list li::before {
+  position: absolute;
+  left: 0;
+  font-weight: 800;
+}
+
 .pros {
   border-top: 4px solid var(--ok);
+}
+
+.pros .list li::before {
+  content: "✓";
+  color: var(--ok);
 }
 
 .cons {
   border-top: 4px solid #f97316;
 }
 
-@media (max-width: 600px) {
-  .cover {
-    flex-direction: column;
-    text-align: center;
+.cons .list li::before {
+  content: "!";
+  left: 6px;
+  color: #f97316;
+}
+
+.more {
+  display: inline-block;
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
   }
 }
 
-.highlight {
-  font-size: 1.15rem;
-  font-weight: 800;
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6) rotate(-10deg);
+  }
+}
+
+@media (max-width: 700px) {
+  .cover {
+    flex-direction: column;
+    gap: 16px;
+    padding: 26px 20px;
+    text-align: center;
+  }
+
+  .mascot {
+    width: 150px;
+    height: 150px;
+  }
+
+  .mascot svg {
+    width: 130px;
+    height: 130px;
+  }
+
+  .badges,
+  .features,
+  .actions {
+    justify-content: center;
+  }
+
+  .section {
+    padding: 18px 16px;
+  }
+
+  .columns {
+    grid-template-columns: 1fr;
+  }
+
+  .facts {
+    grid-template-columns: 1fr;
+  }
+
+  .facts dt {
+    padding-bottom: 0;
+    border-bottom: none;
+    font-size: 0.85rem;
+  }
+
+  .facts dd {
+    padding-top: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover,
+  .mascot {
+    animation: none;
+  }
+
+  .back,
+  .chooseButton,
+  .chosenButton,
+  .ghostButton {
+    transition: none;
+  }
 }

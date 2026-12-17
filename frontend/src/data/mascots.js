@@ -1,28 +1,26 @@
-// every distro has its own little character, drawn by the site
-// accessory: what it wears on the head, eyes and mouth: its face
-export const MASCOTS = {
-  mint: { accessory: "leaf", eyes: "happy", mouth: "smile" },
-  ubuntu: { accessory: "cap", eyes: "round", mouth: "open" },
-  pop: { accessory: "propeller", eyes: "round", mouth: "open" },
-  debian: { accessory: "wizard", eyes: "sleepy", mouth: "flat" },
-  fedora: { accessory: "antenna", eyes: "glasses", mouth: "smile" },
-  opensuse: { accessory: "flower", eyes: "happy", mouth: "cat" },
-  manjaro: { accessory: "bow", eyes: "round", mouth: "smile" },
-  endeavouros: { accessory: "star", eyes: "happy", mouth: "open" },
-  arch: { accessory: "crown", eyes: "cool", mouth: "flat" },
-  kubuntu: { accessory: "beanie", eyes: "round", mouth: "cat" },
-  zorin: { accessory: "halo", eyes: "happy", mouth: "smile" },
-  elementary: { accessory: "gem", eyes: "round", mouth: "smile" },
-  lmde: { accessory: "sprout", eyes: "glasses", mouth: "smile" },
-  mx: { accessory: "tophat", eyes: "round", mouth: "flat" },
-  kali: { accessory: "hood", eyes: "cool", mouth: "flat" },
-  nobara: { accessory: "headphones", eyes: "star", mouth: "open" },
-  rocky: { accessory: "hardhat", eyes: "round", mouth: "smile" },
-  alma: { accessory: "party", eyes: "happy", mouth: "open" },
-  leap: { accessory: "sprout", eyes: "sleepy", mouth: "smile" },
-  garuda: { accessory: "horn", eyes: "star", mouth: "cat" },
-  cachy: { accessory: "bolt", eyes: "star", mouth: "open" },
-  omarchy: { accessory: "bandana", eyes: "cool", mouth: "smile" },
+// Every distro has its own little character, drawn in components/visuals/Mascot.jsx.
+// Here is what each one is, it is used as the text for screen readers.
+export const MASCOT_NAMES = {
+  mint: "Mint, the fresh leaf with a cup of tea",
+  ubuntu: "Ubuntu, with its ring of friends",
+  pop: "Pop!_OS, the rocket",
+  debian: "Debian, the old wise wizard",
+  fedora: "Fedora, the scientist in a fedora hat",
+  opensuse: "openSUSE, the chameleon with a wrench",
+  manjaro: "Manjaro, the green block with a shield",
+  endeavouros: "EndeavourOS, the astronaut",
+  arch: "Arch, with sunglasses and the wiki (btw)",
+  kubuntu: "Kubuntu, the KDE gear",
+  zorin: "Zorin, coming from Windows with a suitcase",
+  elementary: "elementary, the designer with a beret",
+  lmde: "LMDE, the mint leaf with the Debian swirl",
+  mx: "MX, the old computer with a new heartbeat",
+  kali: "Kali, the hacker in a hood",
+  nobara: "Nobara, the gamer",
+  rocky: "Rocky, the rock with a hard hat",
+  alma: "Alma, the server with a heart",
+  leap: "Leap, the calm chameleon in a tie",
+  garuda: "Garuda, the colorful bird",
+  cachy: "CachyOS, the racer",
+  omarchy: "Omarchy, the keyboard ninja",
 };
-
-export const DEFAULT_MASCOT = { accessory: "none", eyes: "round", mouth: "smile" };

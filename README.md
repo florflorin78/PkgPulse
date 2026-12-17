@@ -408,6 +408,44 @@ token; real apps often use httpOnly cookies. For this project it is accepted.
     curl localhost:3001/packages                                   # 401
     curl -H "Authorization: Bearer <token>" localhost:3001/packages  # only Ana's packages
 
+## Extra: getting the site ready for the internet
+Not a stage of the course, this is what a real site needs. How to put it online
+(for free) is in `DEPLOY.md`.
+
+- **Home page** for visitors (`/`): the presentation with real screenshots, a
+  part where the terminal is written while you scroll (`ScrollStory.jsx`), the
+  features, questions and a call to action. A logged in user sees the feed on `/`.
+- **Terms and Conditions** (`/terms`), **Privacy Policy** (`/privacy`) and
+  **Donate** (`/donate`), with links in the footer. The donation links are in
+  `src/data/siteConfig.js`, together with the email and the name of the site.
+- **Real screenshots** of every distro from Wikimedia Commons, with the author and
+  the license under each picture (`src/data/screenshots.js`).
+- **Data rights** on the profile page: `GET /auth/me/export` gives all the data of
+  the user as a file, and `DELETE /auth/me` (with the password) deletes the
+  account and its packages. The demo accounts cannot be deleted.
+- **Server**: security headers, a limit of 120 changes per minute for every IP,
+  JSON bodies of at most 20kb, cache for `/categories` and `/distros`,
+  `/health` that checks the database, CORS with more addresses, `DB_SSL` and
+  `TRUST_PROXY` for the online hosts.
+- **Speed**: the pages that are not needed at start are loaded only when they are
+  opened (`React.lazy`); the first JavaScript file is much smaller.
+- **Mascots**: every distro has its own small caricature drawn in SVG
+  (`Mascot.jsx`): Arch with sunglasses and the wiki, Debian the old wizard,
+  Pop!_OS a rocket, Kali a hacker in a hood, and so on. Each one moves a little.
+- **Videos of the real site**: short silent clips (`public/video`) recorded from
+  the app itself, played by `LoopVideo.jsx` only while they are on the screen.
+- **Local screenshots**: the real screenshots are saved in `public/img/distros`
+  (webp, 960px). If one is missing, the picture from Wikimedia is used.
+- **Scrolling help**: "Scroll to explore" under the first screen, a reading bar
+  at the top of the page and a "back to top" button.
+- **Ads and cookies**: `AdSlot.jsx` places for Google AdSense and a cookie banner
+  (`ConsentBanner.jsx`). Both stay hidden until `ADSENSE_CLIENT` is filled in
+  `siteConfig.js`; how to turn them on is in `DEPLOY.md`.
+- **Site details**: description and preview for shared links in `index.html`, an
+  icon, `robots.txt`, `sitemap.xml`, the `_redirects` file for the static hosts, a
+  message when a sleeping free server wakes up, and animations that stop when the
+  system asks for less movement (`prefers-reduced-motion`).
+
 ## Status
 - [x] Stage 1: static mockup
 - [x] Stage 2: data logic in JavaScript

@@ -1,9 +1,214 @@
 .page {
-  max-width: 760px;
+  margin-bottom: 40px;
 }
 
 .back {
-  font-size: 0.9rem;
+  display: inline-block;
+  margin: 8px 0 14px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+/* the colored header of the guide */
+.head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+  padding: 30px 36px;
+  overflow: hidden;
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 85% 40%, rgba(255, 255, 255, 0.2), transparent 40%),
+    linear-gradient(120deg, #4c1d95, #7c3aed 55%, #db2777);
+  color: #fff;
+  animation: rise 0.6s ease both;
+}
+
+.headText {
+  max-width: 640px;
+}
+
+.bigEmoji {
+  display: inline-grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 1.9rem;
+}
+
+.head h1 {
+  margin: 14px 0 8px;
+  font-size: clamp(1.7rem, 3.4vw, 2.4rem);
+  line-height: 1.15;
+}
+
+.intro {
+  margin: 0 0 14px;
+  font-size: 1.08rem;
+  opacity: 0.92;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+
+.facts span {
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 0.88rem;
+}
+
+.headMascot {
+  flex: none;
+}
+
+/* steps on the left, the side box on the right */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 28px;
+  align-items: start;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  padding: 18px 20px;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+
+.step:hover {
+  border-color: var(--accent);
+}
+
+.step p {
+  margin: 10px 0 0 46px;
+  color: var(--muted);
+}
+
+.step > div {
+  margin: 12px 0 0 46px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  font-size: 1.05rem;
+}
+
+/* the real checkbox is hidden, the round number shows the state */
+.check input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.number {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  color: var(--accent);
+  font-weight: 700;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+
+.check:hover .number {
+  transform: scale(1.08);
+}
+
+.check input:focus-visible + .number {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.done {
+  border-color: var(--ok);
+  background: linear-gradient(90deg, rgba(22, 163, 74, 0.08), var(--card) 60%);
+}
+
+.done .number {
+  border-color: var(--ok);
+  background: var(--ok);
+  color: #fff;
+}
+
+.done strong {
+  text-decoration: line-through;
+  text-decoration-color: var(--ok);
+}
+
+.finished {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding: 18px 22px;
+  border: 2px solid var(--ok);
+  border-radius: 16px;
+  background: var(--card);
+  animation: rise 0.5s ease both;
+}
+
+.finished p {
+  margin: 0;
+}
+
+/* the side box */
+.side {
+  position: sticky;
+  top: 84px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sideCard p {
+  margin: 8px 0 0;
+}
+
+.sideTitle {
+  font-weight: 700;
+}
+
+.sideCard .sideTitle {
+  margin: 0 0 10px;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.85rem;
 }
 
 .progress {
@@ -16,41 +221,105 @@
 .fill {
   height: 100%;
   background: linear-gradient(90deg, #7c3aed, #db2777);
-  transition: width 0.3s;
+  transition: width 0.4s;
 }
 
-.steps {
+.youtube,
+.next {
+  display: flex;
+  gap: 12px;
+  text-decoration: none;
+  transition:
+    transform 0.2s,
+    border-color 0.2s;
+}
+
+.youtube:hover,
+.next:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+
+.youtube > span:last-child {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 0;
-  list-style: none;
 }
 
-.steps p {
-  margin: 6px 0;
+.play {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #dc2626;
+  color: #fff;
 }
 
-.check {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
+.next {
+  flex-direction: column;
+  gap: 2px;
 }
 
-.check input {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--accent);
+/* the "guide not found" box */
+.missing {
+  max-width: 480px;
+  margin: 40px auto;
+  padding: 32px;
+  text-align: center;
 }
 
-.done {
-  border-color: var(--ok);
-  opacity: 0.75;
+.missing svg {
+  margin: 0 auto;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* on small screens the progress box goes above the steps */
+  .side {
+    position: static;
+    order: -1;
+  }
+}
+
+@media (max-width: 600px) {
+  .head {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    padding: 22px;
+  }
+
+  .headMascot {
+    align-self: center;
+  }
+
+  .step p,
+  .step > div {
+    margin-left: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fill {
+  .head,
+  .finished {
+    animation: none;
+  }
+
+  .fill,
+  .number,
+  .step,
+  .youtube,
+  .next {
     transition: none;
   }
 }

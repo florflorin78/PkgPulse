@@ -1,8 +1,36 @@
+/* ---------- the top of the page ---------- */
+
+.header {
+  max-width: 720px;
+  margin-bottom: 12px;
+}
+
+.header h2 {
+  margin: 0 0 6px;
+  font-size: 2rem;
+}
+
+.header p {
+  margin: 0;
+}
+
+.kicker {
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* the ready looks, one row you can scroll */
 .presets {
   display: flex;
   gap: 10px;
+  margin-bottom: 16px;
+  padding: 4px 2px 12px;
   overflow-x: auto;
-  padding: 4px 0 12px;
+  scrollbar-width: thin;
+  mask-image: linear-gradient(90deg, #000 92%, transparent);
 }
 
 .preset {
@@ -10,22 +38,34 @@
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
-  padding: 8px 14px;
+  padding: 8px 16px;
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--card);
   color: var(--text);
   font-weight: 600;
+  box-shadow: var(--shadow);
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    transform 0.15s;
 }
 
 .preset:hover {
   border-color: var(--accent);
   color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.preset:active {
+  transform: scale(0.96);
 }
 
 .presetEmoji {
   font-size: 1.2rem;
 }
+
+/* ---------- controls and preview ---------- */
 
 .customize {
   display: grid;
@@ -34,29 +74,45 @@
   align-items: start;
 }
 
-.controls h3 {
-  margin: 14px 0 6px;
-  font-size: 1rem;
+.controls {
+  padding: 16px 20px 20px;
+  border-radius: 16px;
 }
 
+.controls h3 {
+  margin: 18px 0 8px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* the tabs look like one control with 4 parts */
 .tabs {
-  display: flex;
-  gap: 6px;
-  margin-bottom: 8px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--accent-soft);
 }
 
 .tab {
-  flex: 1;
-  padding: 8px;
+  padding: 8px 4px;
   border: none;
-  border-radius: 10px;
+  border-radius: 9px;
   background: transparent;
   color: var(--text);
+  font-size: 0.9rem;
   font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background 0.15s,
+    color 0.15s;
 }
 
 .tab:hover {
-  background: var(--accent-soft);
+  background: var(--card);
 }
 
 /* the hover color must not hide the chosen tab */
@@ -64,6 +120,7 @@
 .activeTab:hover {
   background: var(--accent);
   color: #fff;
+  box-shadow: 0 2px 8px rgba(124, 58, 237, 0.35);
 }
 
 .chips {
@@ -74,27 +131,52 @@
 
 .chip {
   padding: 6px 12px;
-  border: 2px dashed var(--border);
-  border-radius: 8px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
   background: var(--card);
   color: var(--text);
   font: inherit;
+  font-size: 0.9rem;
   cursor: grab;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    transform 0.15s;
 }
 
-.active {
+.chip:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.chip:active {
+  cursor: grabbing;
+  transform: scale(0.96);
+}
+
+.active,
+.active:hover {
   border-style: solid;
   border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
 }
 
 .slider {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  margin-bottom: 8px;
+  gap: 4px;
+  margin-bottom: 10px;
+  font-size: 0.9rem;
+}
+
+.slider strong {
+  color: var(--accent);
 }
 
 .slider input {
+  width: 100%;
   accent-color: var(--accent);
 }
 
@@ -103,16 +185,86 @@
   align-items: center;
   gap: 4px;
   margin-right: 12px;
+  cursor: pointer;
+}
+
+.radio input {
+  accent-color: var(--accent);
 }
 
 .preview {
   position: sticky;
   top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ---------- the packages of the desktop ---------- */
+
+.summary {
+  padding: 16px 20px 20px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.summary h3 {
+  margin: 14px 0 8px;
+  font-size: 0.95rem;
+}
+
+.allGood {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ok) 14%, transparent);
+  color: var(--ok);
+  font-weight: 600;
 }
 
 .warningList {
-  color: #b45309;
-  padding-left: 18px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, #f59e0b 14%, transparent);
+  color: color-mix(in srgb, #d97706 70%, var(--text));
+  list-style: none;
+}
+
+.names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.names li {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.addAll {
+  width: 100%;
+  padding: 12px;
+  transition:
+    transform 0.15s,
+    filter 0.15s;
+}
+
+.addAll:hover {
+  filter: brightness(1.1);
+}
+
+.addAll:active {
+  transform: scale(0.98);
 }
 
 @media (max-width: 900px) {
@@ -123,5 +275,26 @@
   .preview {
     position: static;
     order: -1;
+  }
+}
+
+@media (max-width: 480px) {
+  .header h2 {
+    font-size: 1.6rem;
+  }
+
+  .controls {
+    padding: 12px;
+  }
+
+  .tab {
+    font-size: 0.8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preset:hover,
+  .chip:hover {
+    transform: none;
   }
 }

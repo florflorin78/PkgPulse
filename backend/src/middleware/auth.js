@@ -9,7 +9,8 @@ export function requireAuth(req, res, next) {
   }
 
   try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET);
+    // only HS256, the algorithm used by createToken (a token with "alg: none" is refused)
+    const payload = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] });
     // the only id of the user we trust: it comes from the signed token
     req.user = { id: payload.sub, email: payload.email };
     next();

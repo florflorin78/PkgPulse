@@ -37,9 +37,13 @@ export default function PackageList({
 }) {
   if (packages.length === 0) {
     return (
-      <p className="empty" data-testid="empty">
-        No packages to show.
-      </p>
+      <div className={styles.empty} data-testid="empty">
+        <span className={styles.emptyIcon} aria-hidden="true">
+          🔍
+        </span>
+        <p className={styles.emptyTitle}>No packages to show.</p>
+        <p className="muted">Try another word, another topic, or turn off the filters.</p>
+      </div>
     );
   }
 

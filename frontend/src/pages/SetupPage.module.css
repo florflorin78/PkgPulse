@@ -1,45 +1,539 @@
-.distroSelect select {
-  padding: 8px;
-  border-radius: 8px;
-  font: inherit;
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
+
+/* ---------- the top of the page ---------- */
+
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 28px 32px;
+  border-radius: 20px;
+  background: linear-gradient(120deg, #7c3aed, #db2777);
+  color: #fff;
+  overflow: hidden;
+  animation: rise 0.5s ease-out both;
+}
+
+/* a soft circle of light behind the mascot */
+.hero::after {
+  content: "";
+  position: absolute;
+  right: -60px;
+  top: -60px;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.heroText {
+  position: relative;
+  z-index: 1;
+  max-width: 560px;
+}
+
+.heroText h2 {
+  margin: 0 0 6px;
+  font-size: 2rem;
+}
+
+.heroText p {
+  margin: 0 0 16px;
+  opacity: 0.95;
+}
+
+.kicker {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.heroMascot {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+}
+
+.distroSelect {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  font-weight: 600;
+}
+
+.distroSelect span {
+  white-space: nowrap;
+}
+
+.distroSelect select {
+  min-width: 0;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 999px;
+  background: #fff;
+  color: #1f2937;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* ---------- the 3 steps ---------- */
+
+.progress {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.progress li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.progress span {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.done {
+  color: var(--text);
+}
+
+.progress .done span {
+  background: var(--ok);
+  color: #fff;
+}
+
+.progress .current {
+  border-color: var(--accent);
+  color: var(--text);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.progress .current span {
+  background: var(--accent);
+  color: #fff;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+/* ---------- the two cards ---------- */
 
 .setup {
   display: grid;
-  grid-template-columns: 1fr 2fr;
-  gap: 16px;
-  margin-top: 16px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 20px;
   align-items: start;
 }
 
+.card {
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  animation: rise 0.5s ease-out 0.1s both;
+}
+
+.card h3 {
+  margin: 0 0 14px;
+  font-size: 1.1rem;
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.cardHead h3 {
+  margin: 0;
+}
+
+.pill {
+  min-width: 28px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+}
+
 .selectedList {
-  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 14px;
   padding: 0;
+  list-style: none;
 }
 
 .selectedList li {
   display: flex;
-  justify-content: space-between;
-  padding: 6px 0;
-  border-bottom: 1px solid var(--border);
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: border-color 0.15s;
+}
+
+.selectedList li:hover {
+  border-color: var(--accent);
+}
+
+.emoji {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.name:hover {
+  color: var(--accent);
 }
 
 .remove {
+  width: 30px;
+  height: 30px;
   border: none;
+  border-radius: 50%;
   background: transparent;
+  color: var(--muted);
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.remove:hover {
+  background: var(--error-bg);
   color: var(--danger);
 }
 
-.script {
-  padding: 12px;
-  border-radius: 8px;
-  background: #111827;
-  color: #a7f3d0;
-  white-space: pre-wrap;
+.addMore {
+  display: block;
+  padding: 10px;
+  border: 2px dashed var(--border);
+  border-radius: 12px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  transition: border-color 0.15s;
 }
 
-@media (max-width: 700px) {
+.addMore:hover {
+  border-color: var(--accent);
+}
+
+.empty {
+  padding: 16px 0;
+  text-align: center;
+}
+
+.empty span {
+  font-size: 2.4rem;
+}
+
+.empty p {
+  margin: 4px 0;
+}
+
+/* ---------- the command ---------- */
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.stats span {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.statOk {
+  background: color-mix(in srgb, var(--ok) 15%, transparent);
+  color: var(--ok);
+}
+
+.statFlat {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.statMissing {
+  background: color-mix(in srgb, #f59e0b 18%, transparent);
+  color: color-mix(in srgb, #d97706 70%, var(--text));
+}
+
+/* looks like a terminal window */
+.terminal {
+  border-radius: 14px;
+  background: #0f172a;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.35);
+  overflow: hidden;
+}
+
+.terminalBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: #1e293b;
+}
+
+.dots {
+  display: flex;
+  gap: 6px;
+}
+
+.dots i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ef4444;
+}
+
+.dots i:nth-child(2) {
+  background: #f59e0b;
+}
+
+.dots i:nth-child(3) {
+  background: #22c55e;
+}
+
+.file {
+  flex: 1;
+  color: #94a3b8;
+  font-family: ui-monospace, monospace;
+  font-size: 0.8rem;
+}
+
+.copy {
+  padding: 4px 12px;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-size: 0.8rem;
+  transition:
+    border-color 0.15s,
+    color 0.15s;
+}
+
+.copy:hover {
+  border-color: #a7f3d0;
+  color: #a7f3d0;
+}
+
+.copied {
+  border-color: #22c55e;
+  color: #22c55e;
+}
+
+.script {
+  margin: 0;
+  padding: 16px;
+  color: #a7f3d0;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.line {
+  display: block;
+}
+
+/* a "$" in front of every line, like in a real terminal */
+.line::before {
+  content: "$ ";
+  color: #f472b6;
+  user-select: none;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.buttons button {
+  transition:
+    transform 0.15s,
+    filter 0.15s;
+}
+
+.buttons button:hover {
+  filter: brightness(1.1);
+}
+
+.buttons button:active {
+  transform: scale(0.97);
+}
+
+.bigButton {
+  min-width: 200px;
+  padding: 12px 22px;
+  font-size: 1rem;
+}
+
+.warning {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: color-mix(in srgb, #f59e0b 14%, transparent);
+  color: color-mix(in srgb, #d97706 70%, var(--text));
+}
+
+/* ---------- how to run it ---------- */
+
+.card .howTitle {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.howSteps {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.howSteps li {
+  position: relative;
+  padding-left: 36px;
+  line-height: 1.8;
+  counter-increment: step;
+}
+
+/* the number of the step in a circle */
+.howSteps li::before {
+  content: counter(step);
+  position: absolute;
+  top: 2px;
+  left: 0;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.howSteps kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-bottom-width: 3px;
+  border-radius: 6px;
+  background: var(--bg);
+  font-family: inherit;
+  font-size: 0.8rem;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 0 6px var(--accent-soft);
+  }
+}
+
+@media (max-width: 800px) {
   .setup {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .hero {
+    padding: 20px;
+  }
+
+  .heroText h2 {
+    font-size: 1.6rem;
+  }
+
+  .heroMascot {
+    display: none;
+  }
+
+  .progress {
     grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .progress li {
+    padding: 8px 12px;
+  }
+
+  .bigButton {
+    flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero,
+  .card,
+  .progress .current span {
+    animation: none;
   }
 }

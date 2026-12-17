@@ -92,16 +92,14 @@ INSERT INTO categories (name) VALUES
 
 -- Users. 1 is not a person: it owns the catalog that every new account gets a copy of,
 -- and nobody knows its password, so nobody can log in with it.
--- Ana and Bogdan are demo accounts (bcrypt hash, cost 10).
--- Each hash has its own salt, so the same password gives two different hashes.
--- Only for the demo: real accounts are made with /auth/register.
+-- Ana and Bogdan are demo accounts, the password for both is: parola123 (bcrypt hash, cost 10)
 INSERT INTO users (id, name, email, password_hash) VALUES
   (1, 'PkgPulse catalog', 'catalog@pkgpulse.local',
    '$2b$10$A6X5BPyEd2yokppXB/lGnOwh751WICSpKu4uqYObMob3.7wXALKPy'),
   (2, 'Ana Demo', 'ana@pkgpulse.local',
-   '$2b$10$enFCkdOP7uYQFByA0LeZZes3.M3O4eruf7Haeph.AuWYlgtyoIIXG'),
+   '$2b$10$WpDBp2awNPbR0pJ.nWvMTeY5UJ/VdTUNuLplHxd7hKVsq87XoWjvS'),
   (3, 'Bogdan Demo', 'bogdan@pkgpulse.local',
-   '$2b$10$jYb2fFL4cIwVRGS08vRMmuxcBCGEe6k9fcMtkVM0fKazw5NSfoNRO');
+   '$2b$10$WpDBp2awNPbR0pJ.nWvMTeY5UJ/VdTUNuLplHxd7hKVsq87XoWjvS');
 
 INSERT INTO packages (user_id, category_id, name, install, selected, type, managers,
   recommended, trending, description, why, highlight, flatpak, video, image) VALUES

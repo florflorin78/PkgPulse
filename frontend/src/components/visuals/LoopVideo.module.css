@@ -1,0 +1,54 @@
+.window {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow:
+    0 30px 60px -20px rgba(76, 29, 149, 0.45),
+    0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.bar span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #f87171;
+}
+
+.bar span:nth-child(2) {
+  background: #fbbf24;
+}
+
+.bar span:nth-child(3) {
+  background: #34d399;
+}
+
+.bar em {
+  flex: 1;
+  margin: 0 40px 0 12px;
+  padding: 2px 10px;
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-style: normal;
+  text-align: center;
+}
+
+.video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  background: var(--bg);
+}

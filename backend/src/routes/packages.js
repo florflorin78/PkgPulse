@@ -4,6 +4,9 @@ import { parseId, validatePackage } from "../validation.js";
 
 const router = Router();
 
+// a new account already has about 200 packages (the catalog), 500 is plenty
+const MAX_PACKAGES_PER_USER = 500;
+
 // Ownership rule: every query filters by req.user.id, the id from the token,
 // never by a user_id sent by the client.
 
@@ -77,6 +80,17 @@ router.post("/", async (req, res) => {
   if (errors.length > 0) {
     return res.status(400).json({ error: errors.join("; ") });
   }
+
+  // one account cannot fill the database
+  const [[{ total }]] = await pool.query("SELECT COUNT(*) AS total FROM packages WHERE user_id = ?", [
+    req.user.id,
+  ]);
+  if (total >= MAX_PACKAGES_PER_USER) {
+    return res
+      .status(400)
+      .json({ error: `You can have at most ${MAX_PACKAGES_PER_USER} packages, delete some first` });
+  }
+
   // the question marks keep the values out of the SQL text: no SQL injection
   const [result] = await pool.query(
     `INSERT INTO packages (user_id, category_id, name, install, selected, type, managers,

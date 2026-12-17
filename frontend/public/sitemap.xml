@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- change pkgpulse.example.com with your real address -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://pkgpulse.example.com/</loc></url>
+  <url><loc>https://pkgpulse.example.com/distros</loc></url>
+  <url><loc>https://pkgpulse.example.com/gallery</loc></url>
+  <url><loc>https://pkgpulse.example.com/learn</loc></url>
+  <url><loc>https://pkgpulse.example.com/quiz</loc></url>
+  <url><loc>https://pkgpulse.example.com/about</loc></url>
+  <url><loc>https://pkgpulse.example.com/donate</loc></url>
+  <url><loc>https://pkgpulse.example.com/terms</loc></url>
+  <url><loc>https://pkgpulse.example.com/privacy</loc></url>
+</urlset>

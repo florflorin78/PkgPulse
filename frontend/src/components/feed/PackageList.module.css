@@ -6,3 +6,32 @@
   flex-direction: column;
   gap: 16px;
 }
+
+/* shown when the search or the filters find nothing */
+.empty {
+  padding: 40px 20px;
+  border: 2px dashed var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  text-align: center;
+}
+
+.empty p {
+  margin: 4px 0 0;
+}
+
+.emptyIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  font-size: 1.8rem;
+}
+
+.emptyTitle {
+  font-size: 1.1rem;
+  font-weight: 700;
+}

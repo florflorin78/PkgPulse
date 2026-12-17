@@ -1,0 +1,44 @@
+.side {
+  position: relative;
+  padding: 36px 32px 32px;
+  border-radius: 20px;
+  background: linear-gradient(150deg, #4c1d95, #7c3aed 55%, #db2777);
+  color: #fff;
+}
+
+.side h2 {
+  margin: 0 0 12px;
+  font-size: 1.7rem;
+}
+
+.side ul {
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.side li {
+  position: relative;
+  margin-bottom: 8px;
+  padding-left: 26px;
+}
+
+.side li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  font-weight: 700;
+  color: #a7f3d0;
+}
+
+.buddy {
+  position: absolute;
+  top: -40px;
+  right: 24px;
+}
+
+@media (max-width: 900px) {
+  .side {
+    display: none;
+  }
+}

@@ -1,0 +1,12 @@
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s ease;
+}
+
+.seen {
+  opacity: 1;
+  transform: none;
+}

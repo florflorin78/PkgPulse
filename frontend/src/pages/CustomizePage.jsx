@@ -200,15 +200,16 @@ export default function CustomizePage({ packages, distro, onSelectNames }) {
         <h3>{slot.label}</h3>
         <div className={styles.chips}>
           {PIECES.filter((p) => p.slot === slot.id).map((p) => (
-            <div
+            <button
               key={p.id}
               className={rice[slot.id] === p.id ? `${styles.chip} ${styles.active}` : styles.chip}
               draggable="true"
               onDragStart={(e) => handlePieceDragStart(e, p.id)}
               onClick={() => placePiece(p.id)}
+              aria-pressed={rice[slot.id] === p.id}
             >
               {p.name}
-            </div>
+            </button>
           ))}
         </div>
       </div>
@@ -219,7 +220,11 @@ export default function CustomizePage({ packages, distro, onSelectNames }) {
     return (
       <label className={styles.slider}>
         <span>
-          {label}: <strong>{rice[key]}{unit}</strong>
+          {label}:{" "}
+          <strong>
+            {rice[key]}
+            {unit}
+          </strong>
         </span>
         <input
           type="range"
@@ -234,11 +239,14 @@ export default function CustomizePage({ packages, distro, onSelectNames }) {
 
   return (
     <>
-      <h2>Customize your desktop</h2>
-      <p className="tip">
-        Build your own desktop. Click a piece, or drag it onto the desktop. Drag the bar
-        widgets into the left, center or right part of the bar.
-      </p>
+      <header className={styles.header}>
+        <p className={styles.kicker}>Ricing studio 🎨</p>
+        <h2>Customize your desktop</h2>
+        <p className="muted">
+          Click a piece, or drag it onto the desktop. Drag the bar widgets into the left, center or
+          right part of the bar. Start from a ready look:
+        </p>
+      </header>
 
       <div className={styles.presets}>
         {PRESETS.map((preset) => (
@@ -369,7 +377,9 @@ export default function CustomizePage({ packages, distro, onSelectNames }) {
                 {LAYOUTS.map((l) => (
                   <button
                     key={l.id}
-                    className={rice.layout === l.id ? `${styles.chip} ${styles.active}` : styles.chip}
+                    className={
+                      rice.layout === l.id ? `${styles.chip} ${styles.active}` : styles.chip
+                    }
                     onClick={() => setOption("layout", l.id)}
                   >
                     {l.label}
@@ -390,21 +400,28 @@ export default function CustomizePage({ packages, distro, onSelectNames }) {
             onRemoveWidget={removeWidget}
           />
 
-          {warnings.length === 0 ? (
-            <p className="ok">✓ All pieces work together.</p>
-          ) : (
-            <ul className={styles.warningList}>
-              {warnings.map((w) => (
-                <li key={w}>⚠ {w}</li>
+          <section className={styles.summary}>
+            {warnings.length === 0 ? (
+              <p className={styles.allGood}>✓ All pieces work together.</p>
+            ) : (
+              <ul className={styles.warningList}>
+                {warnings.map((w) => (
+                  <li key={w}>⚠ {w}</li>
+                ))}
+              </ul>
+            )}
+
+            <h3>Packages for this desktop ({names.length})</h3>
+            <ul className={styles.names}>
+              {names.map((name) => (
+                <li key={name}>{name}</li>
               ))}
             </ul>
-          )}
 
-          <p className="muted">Packages for this desktop: {names.join(", ")}</p>
-
-          <button className="btn-primary" onClick={() => onSelectNames(names)}>
-            Add these packages to My Setup
-          </button>
+            <button className={`btn-primary ${styles.addAll}`} onClick={() => onSelectNames(names)}>
+              Add these packages to My Setup →
+            </button>
+          </section>
         </div>
       </div>
     </>

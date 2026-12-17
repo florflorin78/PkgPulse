@@ -1,62 +1,80 @@
+/* 4 columns on a big screen: name, install name, type and category */
 .form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 8px 12px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
 }
 
 .form label {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  font-size: 0.9rem;
+  gap: 6px;
+  min-width: 0;
+  font-size: 0.85rem;
   font-weight: 600;
 }
 
-.form input,
-.form select {
-  padding: 8px 10px;
+.form input[type="text"],
+.form select,
+.form textarea {
+  width: 100%;
+  padding: 9px 12px;
   border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--card);
+  border-radius: 10px;
+  background: var(--bg);
   color: var(--text);
   font: inherit;
   font-weight: 400;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
 
 .form textarea {
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--card);
-  color: var(--text);
-  font: inherit;
-  font-weight: 400;
   resize: vertical;
+}
+
+.form input[type="text"]:hover,
+.form select:hover,
+.form textarea:hover {
+  border-color: var(--accent);
+}
+
+/* a soft ring around the field you type in */
+.form input[type="text"]:focus,
+.form select:focus,
+.form textarea:focus {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 .form input[aria-invalid="true"],
 .form textarea[aria-invalid="true"] {
   border-color: var(--danger);
+  box-shadow: 0 0 0 3px var(--error-bg);
 }
 
 .wide {
-  flex: 1 1 100%;
+  grid-column: 1 / -1;
 }
 
+/* the repos take 3 columns, the button the last one */
 .managers {
+  grid-column: 1 / -2;
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 12px;
+  gap: 6px 16px;
   margin: 0;
-  padding: 6px 10px;
+  padding: 8px 12px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 10px;
 }
 
 .managers legend {
   padding: 0 4px;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   font-weight: 600;
 }
 
@@ -65,9 +83,51 @@
   align-items: center;
   gap: 6px;
   font-weight: 400;
+  cursor: pointer;
+}
+
+.check input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+
+.status {
+  grid-column: 1 / -1;
+}
+
+.submit {
+  grid-column: -2 / -1;
+  align-self: end;
+  height: 44px;
+  padding: 0 12px;
+  white-space: nowrap;
+  transition:
+    transform 0.15s,
+    filter 0.15s;
+}
+
+.submit:hover {
+  filter: brightness(1.1);
+}
+
+.submit:active {
+  transform: scale(0.97);
 }
 
 .formError {
-  width: 100%;
+  grid-column: 1 / -1;
   margin: 0;
+}
+
+@media (max-width: 640px) {
+  .form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .long,
+  .managers,
+  .submit {
+    grid-column: 1 / -1;
+  }
 }

@@ -1,9 +1,19 @@
+/* 3 columns: topics, the feed, my setup and trends */
 .page {
   display: grid;
-  grid-template-columns: 230px minmax(0, 1fr) 280px;
-  gap: 20px;
+  grid-template-columns: 220px minmax(0, 1fr) 280px;
+  gap: 24px;
   align-items: start;
 }
+
+.feed {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* ---------- left column ---------- */
 
 .left,
 .right {
@@ -11,16 +21,25 @@
   top: 16px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+}
+
+.left {
+  gap: 2px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
 }
 
 .right {
   gap: 16px;
 }
 
-.left h2 {
+.sideTitle {
   margin: 0 0 8px;
-  font-size: 1.1rem;
+  padding: 0 12px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .topic {
@@ -33,27 +52,42 @@
   border-radius: 10px;
   background: transparent;
   color: var(--text);
+  font-size: 0.95rem;
   text-align: left;
+  transition:
+    background 0.15s,
+    color 0.15s;
 }
 
 .topic:hover {
   background: var(--accent-soft);
 }
 
-.active {
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-weight: 700;
+.active,
+.active:hover {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
 }
 
 .number {
+  min-width: 28px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--accent-soft);
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.active .number {
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
 }
 
 .filters {
-  margin-top: 12px;
-  padding-top: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
   border-top: 1px solid var(--border);
 }
 
@@ -61,26 +95,43 @@
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
+  padding: 0 12px;
   font-size: 0.9rem;
   cursor: pointer;
 }
 
+.checkLabel input {
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  accent-color: var(--accent);
+}
+
+/* ---------- the distro circles ---------- */
+
 .stories {
   display: flex;
-  gap: 12px;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--shadow);
   overflow-x: auto;
-  padding: 4px 0 12px;
+  scrollbar-width: thin;
 }
 
 .story {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   width: 76px;
   flex-shrink: 0;
+  padding: 4px 0;
   border: none;
+  border-radius: 12px;
   background: transparent;
   color: var(--text);
 }
@@ -93,12 +144,27 @@
   height: 60px;
   border: 3px solid;
   border-radius: 50%;
-  background: var(--card);
-  font-size: 1.7rem;
+  background: var(--bg);
+  transition: transform 0.2s;
+}
+
+.story:hover .ring {
+  transform: translateY(-3px) scale(1.05);
+}
+
+.story:active .ring {
+  transform: scale(0.95);
 }
 
 .chosen .ring {
-  box-shadow: 0 0 0 3px var(--accent);
+  box-shadow:
+    0 0 0 3px var(--card),
+    0 0 0 6px var(--accent);
+}
+
+.chosen .storyName {
+  color: var(--accent);
+  font-weight: 700;
 }
 
 .storyName {
@@ -107,15 +173,125 @@
   line-height: 1.2;
 }
 
-.add {
-  margin: 12px 0;
-  padding: 12px 16px;
+/* ---------- the chosen distro ---------- */
+
+.distroBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: linear-gradient(120deg, var(--accent-soft), var(--card));
 }
 
-.add h3 {
-  margin: 0 0 8px;
-  font-size: 1rem;
+.distroBar p {
+  flex: 1;
+  margin: 0;
 }
+
+.distroMascot {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.distroLink {
+  flex-shrink: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.distroLink:hover {
+  text-decoration: underline;
+}
+
+.hero {
+  padding: 20px 24px;
+  border-radius: 16px;
+  background: linear-gradient(120deg, #7c3aed, #db2777);
+  color: #fff;
+}
+
+.hero h2 {
+  margin: 0 0 12px;
+  font-size: 1.3rem;
+}
+
+.hero a {
+  color: #fff;
+  font-weight: 700;
+}
+
+.heroSteps {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.heroSteps li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* the number of the step in a white circle */
+.heroSteps span {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff;
+  color: #7c3aed;
+  font-weight: 800;
+}
+
+/* ---------- add a package ---------- */
+
+.add {
+  padding: 16px 20px 20px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.addHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.addHead h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.addHead p {
+  margin: 0;
+}
+
+.addIcon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #7c3aed, #db2777);
+  color: #fff;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+/* ---------- search and sort ---------- */
 
 .toolbar {
   position: sticky;
@@ -123,18 +299,32 @@
   z-index: 5;
   display: flex;
   gap: 8px;
-  padding: 8px 0;
-  background: var(--bg);
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--card) 85%, transparent);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(10px);
 }
 
 .searchBox,
 .toolbar select {
-  padding: 10px 14px;
+  padding: 10px 16px;
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--card);
   color: var(--text);
   font: inherit;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.searchBox:focus,
+.toolbar select:focus {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 .searchBox {
@@ -142,18 +332,22 @@
   min-width: 0;
 }
 
-.feed {
+.toolbar select {
   min-width: 0;
 }
 
 .shuffle {
   flex-shrink: 0;
-  padding: 10px 14px;
+  padding: 10px 16px;
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--card);
   color: var(--text);
   font-weight: 600;
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    transform 0.15s;
 }
 
 .shuffle:hover {
@@ -161,6 +355,81 @@
   color: var(--accent);
 }
 
+.shuffle:active {
+  transform: scale(0.95);
+}
+
+.count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+  margin: -6px 0 -4px;
+  padding: 0 4px;
+}
+
+.count p {
+  margin: 0;
+}
+
+.clear {
+  padding: 4px 12px;
+  border: none;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.clear:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* ---------- end of the feed ---------- */
+
+.more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+  padding: 16px;
+  color: var(--muted);
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 3px solid var(--accent-soft);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.end {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 24px;
+  color: var(--muted);
+}
+
+.end p {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* the message at the bottom of the screen */
 .toast {
   position: fixed;
   left: 50%;
@@ -193,42 +462,78 @@
   }
 }
 
-.more {
-  text-align: center;
-  color: var(--muted);
+/* ---------- right column ---------- */
+
+.box {
   padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--shadow);
 }
 
-.hero {
-  margin: 4px 0 12px;
-  padding: 18px 20px;
-  border-radius: 14px;
-  background: linear-gradient(120deg, #7c3aed, #db2777);
-  color: #fff;
+.box h3 {
+  margin: 0 0 12px;
+  font-size: 1rem;
 }
 
-.hero h2 {
-  margin: 0 0 8px;
-  font-size: 1.3rem;
+.boxHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
 }
 
-.hero a {
-  color: #fff;
-  font-weight: 700;
-}
-
-.heroSteps {
-  display: grid;
-  gap: 4px;
+.boxHead h3 {
   margin: 0;
+}
+
+.pill {
+  min-width: 28px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.mini {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 14px;
   padding: 0;
   list-style: none;
+}
+
+.mini a,
+.moreChip {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ok) 14%, transparent);
+  color: var(--ok);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.moreChip {
+  background: var(--accent-soft);
+  color: var(--muted);
+}
+
+.full {
+  display: block;
+  text-align: center;
 }
 
 .trends {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -239,13 +544,31 @@
   gap: 10px;
 }
 
+.trends a {
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.trends a:hover {
+  text-decoration: underline;
+}
+
 .trends p {
   margin: 2px 0 0;
   font-size: 0.8rem;
 }
 
 .trendEmoji {
-  font-size: 1.3rem;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  font-size: 1rem;
 }
 
 .hot {
@@ -260,14 +583,65 @@
   background: var(--accent-soft);
   font-size: 0.85rem;
   text-decoration: none;
+  transition:
+    background 0.15s,
+    color 0.15s;
 }
 
-.mini {
-  padding-left: 18px;
-  margin: 0 0 12px;
+.hotItem:hover {
+  background: var(--accent);
+  color: #fff;
 }
 
-@media (max-width: 1000px) {
+/* ---------- loading ---------- */
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.skeleton span {
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--accent-soft), var(--border), var(--accent-soft));
+  background-size: 200% 100%;
+  animation: shine 1.2s linear infinite;
+}
+
+.skeletonHead {
+  width: 40%;
+  height: 20px;
+}
+
+.skeletonMedia {
+  height: 160px;
+}
+
+.skeletonLine {
+  height: 12px;
+}
+
+@keyframes shine {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* ---------- smaller screens ---------- */
+
+@media (max-width: 1100px) {
   .page {
     grid-template-columns: 200px minmax(0, 1fr);
   }
@@ -277,34 +651,94 @@
   }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 760px) {
   .page {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* the topics become one row you can swipe */
   .left {
     position: static;
     flex-direction: row;
-    overflow-x: auto;
     align-items: center;
+    gap: 6px;
+    max-height: none;
+    padding-bottom: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    mask-image: linear-gradient(90deg, #000 85%, transparent);
   }
 
-  .left h2 {
+  .sideTitle {
     display: none;
+  }
+
+  .topic {
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--card);
+    white-space: nowrap;
+  }
+
+  .active,
+  .active:hover {
+    border-color: var(--accent);
+    background: var(--accent);
   }
 
   .filters {
     display: flex;
     flex-shrink: 0;
-    gap: 12px;
+    gap: 6px;
     margin: 0;
-    padding: 0 0 0 12px;
+    padding: 0 40px 0 0;
     border-top: none;
     white-space: nowrap;
   }
 
-  .topic {
-    flex-shrink: 0;
-    white-space: nowrap;
+  .checkLabel {
+    align-items: center;
+    margin: 0;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--card);
+  }
+
+  .checkLabel input {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  /* the search gets its own row on a phone */
+  .toolbar {
+    position: static;
+    flex-wrap: wrap;
+  }
+
+  .searchBox {
+    flex-basis: 100%;
+  }
+
+  .toolbar select {
+    flex: 1;
+  }
+
+  .add {
+    padding: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast,
+  .spinner,
+  .skeleton span {
+    animation: none;
+  }
+
+  .story:hover .ring {
+    transform: none;
   }
 }

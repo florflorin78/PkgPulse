@@ -115,7 +115,9 @@ export default function PackagesPage({
   async function handleToggle(id) {
     const pkg = packages.find((p) => p.id === id);
     await onToggle(id);
-    setToast(pkg.selected ? `Removed ${pkg.name} from My Setup` : `✓ ${pkg.name} added to My Setup`);
+    setToast(
+      pkg.selected ? `Removed ${pkg.name} from My Setup` : `✓ ${pkg.name} added to My Setup`
+    );
   }
 
   // like a new post: it shows at the top of the feed
@@ -136,21 +138,42 @@ export default function PackagesPage({
     return () => clearTimeout(timer);
   }, [toast]);
 
+  // true when something hides a part of the feed
+  const filtersOn = search !== "" || category !== "All" || onlyRecommended || onlyAvailable;
+
+  function handleClearFilters() {
+    setSearch("");
+    setCategory("All");
+    setOnlyRecommended(false);
+    setOnlyAvailable(false);
+    setCount(PAGE_SIZE);
+  }
+
   if (loading) {
     return (
-      <p className="info" data-testid="loading">
-        Loading packages...
-      </p>
+      <div className={styles.loading} data-testid="loading">
+        <p className="info">Loading packages...</p>
+        {/* grey boxes in the shape of a post, until the real posts come */}
+        {[1, 2].map((n) => (
+          <div key={n} className={styles.skeleton} aria-hidden="true">
+            <span className={styles.skeletonHead} />
+            <span className={styles.skeletonMedia} />
+            <span className={styles.skeletonLine} />
+            <span className={styles.skeletonLine} />
+          </div>
+        ))}
+      </div>
     );
   }
 
   return (
     <div className={styles.page}>
       <aside className={styles.left}>
-        <h2>Topics</h2>
+        <h2 className={styles.sideTitle}>Topics</h2>
         <button
           className={category === "All" ? `${styles.topic} ${styles.active}` : styles.topic}
           onClick={() => handleCategory("All")}
+          aria-pressed={category === "All"}
         >
           <span>✨ All</span>
           <span className={styles.number}>{packages.length}</span>
@@ -160,6 +183,7 @@ export default function PackagesPage({
             key={c.id}
             className={category === c.id ? `${styles.topic} ${styles.active}` : styles.topic}
             onClick={() => handleCategory(c.id)}
+            aria-pressed={category === c.id}
           >
             <span>
               {getCategoryStyle(c.name).emoji} {c.name}
@@ -171,6 +195,7 @@ export default function PackagesPage({
         ))}
 
         <div className={styles.filters}>
+          <h2 className={styles.sideTitle}>Filters</h2>
           <label className={styles.checkLabel}>
             <input type="checkbox" checked={onlyRecommended} onChange={handleRecommended} />
             Only recommended for beginners
@@ -185,11 +210,13 @@ export default function PackagesPage({
       </aside>
 
       <section className={styles.feed}>
-        <div className={styles.stories}>
+        <div className={styles.stories} aria-label="Choose your distro">
           {distros.map((d) => (
             <button
               key={d.id}
-              className={distro && distro.id === d.id ? `${styles.story} ${styles.chosen}` : styles.story}
+              className={
+                distro && distro.id === d.id ? `${styles.story} ${styles.chosen}` : styles.story
+              }
               onClick={() => onChooseDistro(d.id)}
               aria-pressed={distro !== undefined && distro.id === d.id}
               title={d.name}
@@ -203,30 +230,45 @@ export default function PackagesPage({
         </div>
 
         {distro ? (
-          <p className="tip">
-            Showing install commands for <strong>{distro.name}</strong>.{" "}
-            <Link to="/distros">More about distros</Link>
-          </p>
+          <div className={styles.distroBar}>
+            <span className={styles.distroMascot}>
+              <Mascot id={distro.id} color={distro.color} size={40} />
+            </span>
+            <p>
+              Showing install commands for <strong>{distro.name}</strong>
+            </p>
+            <Link to={`/distros/${distro.id}`} className={styles.distroLink}>
+              About {distro.name} →
+            </Link>
+          </div>
         ) : (
           <section className={styles.hero}>
             <h2>Set up Linux in 3 steps</h2>
             <ol className={styles.heroSteps}>
               <li>
-                <strong>1.</strong> Pick your distro in the circles above, or{" "}
+                <span>1</span> Pick your distro in the circles above, or{" "}
                 <Link to="/quiz">take the quiz</Link>
               </li>
               <li>
-                <strong>2.</strong> Tick &quot;Add to My Setup&quot; on the apps you want
+                <span>2</span> Tick &quot;Add to My Setup&quot; on the apps you want
               </li>
               <li>
-                <strong>3.</strong> Copy one command in <Link to="/setup">My Setup</Link>
+                <span>3</span> Copy one command in <Link to="/setup">My Setup</Link>
               </li>
             </ol>
           </section>
         )}
 
-        <section className={`card ${styles.add}`}>
-          <h3>Add your own package</h3>
+        <section className={styles.add}>
+          <div className={styles.addHead}>
+            <span className={styles.addIcon} aria-hidden="true">
+              ＋
+            </span>
+            <div>
+              <h3>Add your own package</h3>
+              <p className="muted">It shows up as the first post of your feed.</p>
+            </div>
+          </div>
           <PackageForm
             categories={categories}
             onSubmit={handleAddPost}
@@ -237,9 +279,9 @@ export default function PackagesPage({
 
         <div className={styles.toolbar}>
           <input
-            type="text"
+            type="search"
             className={styles.searchBox}
-            placeholder="Search packages..."
+            placeholder="🔍 Search packages..."
             value={search}
             onChange={handleSearch}
             aria-label="Search packages"
@@ -252,12 +294,19 @@ export default function PackagesPage({
             <option value="name">A to Z</option>
           </select>
           <button className={styles.shuffle} onClick={handleShuffle} title="Mix the feed again">
-            🔀 Shuffle
+            🔀 <span className={styles.shuffleText}>Shuffle</span>
           </button>
         </div>
-        <p className="muted">
-          Showing {visible.length} of {shown.length} packages
-        </p>
+        <div className={styles.count}>
+          <p className="muted">
+            Showing <strong>{visible.length}</strong> of {shown.length} packages
+          </p>
+          {filtersOn && (
+            <button className={styles.clear} onClick={handleClearFilters}>
+              ✕ Clear filters
+            </button>
+          )}
+        </div>
 
         <PackageList
           packages={visible}
@@ -271,16 +320,16 @@ export default function PackagesPage({
 
         {hasMore ? (
           <p ref={sentinel} className={styles.more}>
-            Loading more...
+            <span className={styles.spinner} aria-hidden="true" /> Loading more...
           </p>
         ) : (
           shown.length > 0 && (
-            <p className={styles.more}>
-              You reached the end 🎉{" "}
+            <div className={styles.end}>
+              <p>You reached the end 🎉</p>
               <button className={styles.shuffle} onClick={handleShuffle}>
                 🔀 Mix it again
               </button>
-            </p>
+            </div>
           )
         )}
       </section>
@@ -292,29 +341,40 @@ export default function PackagesPage({
       )}
 
       <aside className={styles.right}>
-        <section className="card">
-          <h3>My Setup</h3>
+        <section className={styles.box}>
+          <div className={styles.boxHead}>
+            <h3>My Setup</h3>
+            <span className={styles.pill}>{selectedList.length}</span>
+          </div>
           {selectedList.length === 0 ? (
-            <p className="empty">Nothing yet. Tick "Add to My Setup" on a post.</p>
+            <p className="muted">Nothing yet. Tick &quot;Add to My Setup&quot; on a post.</p>
           ) : (
             <ul className={styles.mini}>
               {selectedList.slice(0, 6).map((p) => (
-                <li key={p.id}>{p.name}</li>
+                <li key={p.id}>
+                  <Link to={`/packages/${p.id}`}>
+                    {getCategoryStyle(p.category).emoji} {p.name}
+                  </Link>
+                </li>
               ))}
-              {selectedList.length > 6 && <li>and {selectedList.length - 6} more</li>}
+              {selectedList.length > 6 && (
+                <li className={styles.moreChip}>+{selectedList.length - 6} more</li>
+              )}
             </ul>
           )}
-          <Link to="/setup" className="btn-primary">
-            Get the install command
+          <Link to="/setup" className={`btn-primary ${styles.full}`}>
+            Get the install command →
           </Link>
         </section>
 
-        <section className="card">
+        <section className={styles.box}>
           <h3>🔥 Trending in Linux</h3>
           <ul className={styles.trends}>
             {TRENDS.map((t) => (
               <li key={t.id}>
-                <span className={styles.trendEmoji}>{t.emoji}</span>
+                <span className={styles.trendEmoji} aria-hidden="true">
+                  {t.emoji}
+                </span>
                 <div>
                   {t.link.startsWith("/") ? (
                     <Link to={t.link}>{t.title}</Link>
@@ -330,7 +390,7 @@ export default function PackagesPage({
           </ul>
         </section>
 
-        <section className="card">
+        <section className={styles.box}>
           <h3>Hot packages</h3>
           <div className={styles.hot}>
             {hot.map((p) => (

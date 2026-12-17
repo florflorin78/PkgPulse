@@ -1,0 +1,2 @@
+# TODO: after AdSense approves the site, replace the line below with the one AdSense gives you
+# (it looks like: google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0)

@@ -4,6 +4,9 @@ export const TYPES = ["package", "configuration", "script"];
 export const MANAGERS = ["apt", "dnf", "zypper", "pacman"];
 export const NAME_MAX = 100;
 const TEXT_MAX = 300;
+// the install name goes into a shell command, so only safe characters are allowed
+// (letters, digits and . _ + - : @ /), like "neovim", "python3-pip" or "org.gimp.GIMP"
+const INSTALL_RE = /^[A-Za-z0-9._+:@\/-]+$/;
 
 // checks a short text field and puts the clean value in data
 function checkText(body, field, data, errors, { required, max, noSpaces }) {
@@ -33,6 +36,9 @@ export function validatePackage(body, { partial = false } = {}) {
 
   if (!partial || body.install !== undefined) {
     checkText(body, "install", data, errors, { required: true, max: NAME_MAX, noSpaces: true });
+    if (data.install !== undefined && !INSTALL_RE.test(data.install)) {
+      errors.push("install can have only letters, digits and . _ + - : @ /");
+    }
   }
 
   if (!partial || body.type !== undefined) {
